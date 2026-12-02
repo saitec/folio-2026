@@ -1,0 +1,24 @@
+.fe {
+  & .ss-stage { overflow: hidden; border-radius: 14px; background: #1c171f; --gutter: 32px; }
+  .fe-editor { position: absolute; left: var(--gutter); top: var(--gutter); width: 520px; height: 470px; box-shadow: var(--ss-shadow-hero); transition: transform .5s var(--ss-ease-out, ease), opacity .5s; }
+  .fe-code { padding: 18px 0; background: var(--ss-surface); height: 100%; font: 500 13.5px/26px ui-monospace, SFMono-Regular, Menlo, monospace; color: #2a2530; }
+  .fe-line { display: flex; align-items: center; gap: 16px; height: 26px; padding-right: 16px; white-space: nowrap; }
+  .fe-line[data-active] { background: #fff7d6; }
+  .fe-n { width: 36px; text-align: right; color: #b3aab8; flex: none; }
+  .fe-i { padding-left: 16px; }
+  .k { color: #7c3aed; } .s { color: #c2410c; } .p { color: #2563eb; }
+  .fe-caret { display: inline-block; width: 2px; height: 16px; margin-left: 1px; vertical-align: -3px; background: #2a2530; animation: fe-blink 1s steps(1) infinite; }
+  @keyframes fe-blink { 50% { opacity: 0 } }
+  .fe-term { position: absolute; left: 398px; top: 258px; will-change: transform; width: 290px; height: 140px; opacity: 0; transform: translateY(18px) scale(.97); transition: opacity .45s var(--ss-ease-out, ease), transform .55s var(--ss-ease-out, ease); box-shadow: var(--ss-shadow-satellite); font-size: 13px; }
+  .fe-term[data-show] { opacity: 1; transform: none; }
+  .fe-term .dim, .fe-term .ok { opacity: 0; transition: opacity .3s; }
+  .fe-term [data-show] { opacity: 1; }
+  .fe-card { position: absolute; margin: 0; left: 388px; top: 245px; width: 300px; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 24px 48px -12px rgba(0,0,0,.55); opacity: 0; transform: translateY(40px) scale(.94) rotate(-1.5deg); transition: opacity .45s var(--ss-ease-out, ease), transform .7s cubic-bezier(.34,1.56,.64,1); }
+  .fe-card[data-show] { opacity: 1; transform: none; }
+  .fe-card img { display: block; width: 100%; height: 100%; }
+}
+.fe:has([data-layout="compact"]) {
+  .fe-editor { left: 16px; width: 440px; }
+  .fe-term { left: 70px; top: 250px; }
+  .fe-card { left: 40px; top: 236px; width: 290px; }
+}

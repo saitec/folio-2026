@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/01-letters.jpg" alt="A red car parked next to giant 3D letters that spell SAITEC" width="100%" />
+<img src="docs/media/wake.webp" alt="A black screen, one plus flickers, the floor lights up, then the world grows around a red car and the SAITEC letters" width="100%" />
 
 # folio 2026
 
@@ -47,6 +47,39 @@
 ```
 
 Drive anywhere. Crash into anything. Every zone tells one part of the story.
+
+---
+
+## watch it move
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/crash.webp" alt="The car clips the C of SAITEC, hits explosive crates and flips" /></td>
+<td width="50%"><img src="docs/media/career.webp" alt="The car rolls down the career road as labels rise for Supertext, Scapic and Stanford" /></td>
+</tr>
+<tr>
+<td><sub><b>crash into anything.</b> the letters fall. the crates go boom.</sub></td>
+<td><sub><b>drive the road.</b> every year you pass lifts its label.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/projects.webp" alt="The ShopOS board opens and flips from What to How" /></td>
+<td><img src="docs/media/lab.webp" alt="The lab opens and flips through open-source experiments" /></td>
+</tr>
+<tr>
+<td><sub><b>open a board.</b> what, then how, then why.</sub></td>
+<td><sub><b>poke the lab.</b> every screen is a repo you can open.</sub></td>
+</tr>
+</table>
+
+<div align="center">
+
+<img src="docs/media/devices.jpg" alt="The folio open in a browser window: the red car, the trees and the SAITEC letters" width="100%" />
+
+<sub>one link. no install. just drive.</sub>
+
+🎬 [watch the full tour](docs/media/tour.mp4) · 35 seconds
+
+</div>
 
 ---
 
@@ -173,6 +206,10 @@ npm run dev               # opens localhost
 
 ## change the story
 
+<img src="docs/media/edit-a-line.webp" alt="An editor where a line is typed into projects.js, saved, and the painted Sloosh card appears" width="100%" />
+
+Edit one line. Paint the cards. The world picks it up.
+
 ```bash
 # 1. edit sources/data/*.js
 
@@ -187,6 +224,20 @@ npm run deploy
 ```
 
 `npm run cards` needs Chrome. Set `CHROME=/path/to/chrome` if it lives somewhere odd.
+
+---
+
+## how the videos are made
+
+```
+ the real site ──► a frozen clock ──► one frame at a time ──► webp + mp4
+                   (scripts/media/rec.mjs)        (scripts/media/assemble.py)
+
+ a stageshow scene ──► a slowed clock ──► frames ──► webp + mp4
+ (docs/media/stageshow/)  (scripts/media/stagecap.mjs)
+```
+
+The game's clock only ticks when the recorder says so. So every clip plays smooth, even on a slow machine.
 
 ---
 

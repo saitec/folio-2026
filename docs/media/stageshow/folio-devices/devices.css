@@ -1,0 +1,6 @@
+.fd {
+  & .ss-stage { overflow: hidden; border-radius: 14px; background: #1c171f; --gutter: 56px; }
+  .fd-window { position: absolute; left: var(--gutter); right: var(--gutter); top: 44px; height: 590px; box-shadow: var(--ss-shadow-hero); }
+  .fd-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 78%; }
+}
+.fd:has([data-layout="compact"]) { .fd-window { left: 20px; right: 20px; top: 24px; height: 340px; } }
