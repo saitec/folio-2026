@@ -1,0 +1,208 @@
+<div align="center">
+
+<img src="docs/screenshots/01-letters.jpg" alt="A red car parked next to giant 3D letters that spell SAITEC" width="100%" />
+
+# folio 2026
+
+**My folio is a world you drive through.**
+
+### [▶ drive it now](https://saitec.github.io/folio-2026/)
+
+`saitec.github.io/folio-2026`
+
+</div>
+
+```
+        ╭──────────────────────────────────────────────╮
+        │   hey, i'm sai.                              │
+        │   i build where AI meets AR.                 │
+        │   twelve years of starting companies.        │
+        │   four of them got acquired.                 │
+        │                                              │
+        │   so i made my folio a game.                 │
+        │   hop in. the road is my life so far. 🚗     │
+        ╰──────────────────────────────────────────────╯
+```
+
+---
+
+## what's out there
+
+```
+            ╔═══════════════════════════════╗
+            ║        S  A  I  T  E  C        ║
+            ║            🚗 you              ║
+            ╚═══════════════╤═══════════════╝
+                            │
+     ┌──────────────┬───────┼───────┬──────────────┐
+     ▼              ▼       ▼       ▼              ▼
+ 🛣 career     🗂 projects  🧪 lab   👋 social     🏆 wins
+ the road      the boards  the     the links     achievements
+ 2009 → now    what/how/   repos                 to unlock
+               why
+     ▲              ▲       ▲       ▲              ▲
+     └──────────────┴───────┼───────┴──────────────┘
+                            │
+        🏁 race · 🎳 bowling · 🍪 cookies · ⏳ time machine
+```
+
+Drive anywhere. Crash into anything. Every zone tells one part of the story.
+
+---
+
+## take a look
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/02-start.jpg" alt="The car on a glowing start pad with a click to start note" /></td>
+<td width="50%"><img src="docs/screenshots/03-home.jpg" alt="The home panel that says hey, I'm Sai" /></td>
+</tr>
+<tr>
+<td><sub><b>the start pad.</b> click and the world grows around you.</sub></td>
+<td><sub><b>say hi.</b> the menu tells you who's driving.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/04-career.jpg" alt="The career road with glowing lines for each year" /></td>
+<td><img src="docs/screenshots/05-projects.jpg" alt="The ShopOS board in the projects zone" /></td>
+</tr>
+<tr>
+<td><sub><b>the career road.</b> drive forward and the years tick up.</sub></td>
+<td><sub><b>the projects zone.</b> one board per thing i built.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/06-project-card.jpg" alt="A project card with What, How and Why" /></td>
+<td><img src="docs/screenshots/07-project-next.jpg" alt="The Sloosh card on the project board at night" /></td>
+</tr>
+<tr>
+<td><sub><b>what, how, why.</b> every project gets a what, a how and a why.</sub></td>
+<td><sub><b>flip through.</b> ShopOS, Sloosh, SeeIt, Scapic and more.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/08-lab.jpg" alt="The lab zone with experiment screens" /></td>
+<td><img src="docs/screenshots/09-night.jpg" alt="The lab zone at night under blue light" /></td>
+</tr>
+<tr>
+<td><sub><b>the lab.</b> my open-source experiments. one tap opens the repo.</sub></td>
+<td><sub><b>day turns to night.</b> the sky keeps its own clock.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/10-loading.jpg" alt="A dark floor of glowing plus signs as the world loads" /></td>
+</tr>
+<tr>
+<td colspan="2"><sub><b>the wake-up.</b> black screen. one plus flickers. then the floor lights up while the world loads.</sub></td>
+</tr>
+</table>
+
+---
+
+## the road so far
+
+Drive the career zone and this plays out under your wheels.
+
+```
+2010 ─┬─ 📚 RV PU College ........ quiz · cricket · debate
+2012 ─┼─ 🎓 RVCE ................. telecom engineering
+2013 ─┼─ 📱 Aeriem ............... co-founder
+2015 ─┼─ 💬 Supertext ............ a shop inside your chat
+2016 ─┼─ 🌲 Stanford GSB ......... business program
+2017 ─┼─ 🧊 Scapic ............... no-code AR + VR
+2020 ─┼─ 🛒 Flipkart ............. camera + labs ── acquired us
+2023 ─┼─ 🟣 Polygon Labs ......... developer studio
+2024 ─┼─ 🧠 Sentient ............. head of AI platform
+2024 ─┼─ 🏬 ShopOS ............... co-founder + CEO ──────► now
+2024 ─┼─ 🥔 Spuddish ............. investor ──────────────► now
+2025 ─┴─ 👓 SeeIt AI ............. open-source glasses ───► now
+```
+
+---
+
+## what's inside
+
+```
+ ┌─ 🗂 projects ───────────────────────────────────────────┐
+ │  ShopOS · Sloosh · SeeIt AI · Scapic · Flipkart Camera   │
+ │  Flipkart Labs · Sentient · Spuddish · Omvara            │
+ └──────────────────────────────────────────────────────────┘
+ ┌─ 🧪 lab ────────────────────────────────────────────────┐
+ │  GitHub Run · ReelFactory · AI Car Perfume               │
+ │  AI Cloud Kitchen · AI Browser Fork · Mac vs PC Remix    │
+ │  Sound Sheets · Apple DNA Study · AI Lab Careers         │
+ │  Research Studies · Battle Cards · Skills.md · Foveated  │
+ └──────────────────────────────────────────────────────────┘
+ ┌─ 👋 social ─────────────────────────────────────────────┐
+ │  X · Instagram · Substack · LinkedIn · GitHub · Mail     │
+ │  my site · book a call                                   │
+ └──────────────────────────────────────────────────────────┘
+```
+
+---
+
+## how it's built
+
+```
+   your browser
+        │
+        ▼
+ ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+ │   three.js   │ ──► │    rapier    │ ──► │   howler     │
+ │  draws it    │     │  physics     │     │  sound       │
+ └──────────────┘     └──────────────┘     └──────────────┘
+        ▲
+        │  my story lives in four small files
+ ┌──────┴───────────────────────────────────────────────┐
+ │  sources/data/career.js    → the road                 │
+ │  sources/data/projects.js  → the boards               │
+ │  sources/data/lab.js       → the experiments          │
+ │  sources/data/social.js    → the links                │
+ └───────────────────────────────────────────────────────┘
+```
+
+Change a file. Paint the cards. Build. Ship.
+
+---
+
+## run it yourself
+
+```bash
+git clone https://github.com/saitec/folio-2026
+cd folio-2026
+cp .env.example .env      # skip this and the intro never ends
+npm install --force
+npm run dev               # opens localhost
+```
+
+## change the story
+
+```bash
+# 1. edit sources/data/*.js
+
+# 2. paint the career labels and the what / how / why cards
+npm run cards
+
+# 3. rebuild the 3D letters and the career road
+node scripts/saitec-letters.mjs <original areas.glb> <original areas-compressed.glb>
+
+# 4. ship it to github pages
+npm run deploy
+```
+
+`npm run cards` needs Chrome. Set `CHROME=/path/to/chrome` if it lives somewhere odd.
+
+---
+
+## what's next
+
+```
+ [ ] real photos on the project boards
+ [ ] a SeeIt glasses zone you can look through
+ [ ] a ShopOS studio you can walk into
+ [ ] talks and keynotes on the stage
+ [ ] faster first load on phones
+ [ ] my own music in the jukebox
+```
+
+Ideas, bugs, weird requests? [Open an issue](https://github.com/saitec/folio-2026/issues). Or just [say hi](https://x.com/5aitec).
+
+---
+
+<sub>Forked and remixed from <a href="https://github.com/brunosimon/folio-2025">Bruno Simon's folio 2025</a>, MIT licensed. Thank you, Bruno.</sub>
