@@ -1,17 +1,23 @@
 import * as THREE from 'three/webgpu'
-import { Pane } from 'tweakpane'
-import * as EssentialsPlugin from '@tweakpane/plugin-essentials'
-import * as CamerakitPlugin from '@tweakpane/plugin-camerakit'
 
 export class Debug
 {
-    constructor()
+    // The debug panel only ships to people who open #debug
+    static async create()
     {
-        
-        this.active = location.hash.match(/debug/i)
+        const modules = location.hash.match(/debug/i)
+            ? await Promise.all([ import('tweakpane'), import('@tweakpane/plugin-essentials'), import('@tweakpane/plugin-camerakit') ])
+            : null
+        return new Debug(modules)
+    }
+
+    constructor(modules = null)
+    {
+        this.active = !!modules
 
         if(this.active)
         {
+            const [ { Pane }, EssentialsPlugin, CamerakitPlugin ] = modules
             this.panel = new Pane()
             this.panel.registerPlugin(EssentialsPlugin)
             this.panel.registerPlugin(CamerakitPlugin)

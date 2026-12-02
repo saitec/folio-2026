@@ -77,7 +77,7 @@ export class Game
 
         // First batch for intro
         this.scene = new THREE.Scene()
-        this.debug = new Debug()
+        this.debug = await Debug.create()
         this.resourcesLoader = new ResourcesLoader()
         this.quality = new Quality()
         this.server = new Server()
@@ -127,7 +127,11 @@ export class Game
         this.world = new World()
 
         // Hand over from the HTML preloader once the world has drawn a few frames
-        this.ticker.wait(4, () => { document.documentElement.classList.add('is-preloaded') })
+        this.ticker.wait(4, () =>
+        {
+            document.documentElement.classList.add('is-preloaded')
+            setTimeout(() => this.audio.loadDeferred(), 2000)
+        })
 
         // Load and init RAPIER
         const rapierPromise = import('@dimforge/rapier3d')

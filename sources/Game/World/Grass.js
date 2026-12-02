@@ -9,7 +9,9 @@ export class Grass
     {
         this.game = Game.getInstance()
 
-        this.subdivisions = 280
+        this.lowQuality = this.game.quality.level === 1
+        this.subdivisions = this.lowQuality ? 200 : 280
+        this.bladeWidthScale = this.lowQuality ? 1.3 : 1
         const halfExtent = this.game.view.optimalArea.radius
         this.size = halfExtent * 2
         this.count = this.subdivisions * this.subdivisions
@@ -37,7 +39,7 @@ export class Grass
             this.surfaceOverflow = Math.max(0, this.surface - this.surfaceIdeal) / this.surfaceIdeal
             
             this.sizeUniform.value = this.size
-            this.bladeWidth.value = 0.1 * (1 + this.surfaceOverflow * 0.4)
+            this.bladeWidth.value = 0.1 * this.bladeWidthScale * (1 + this.surfaceOverflow * 0.4)
             this.bladeHeight.value = 0.6 * (1 + this.surfaceOverflow * 0.4)
 
             this.geometry.dispose()
@@ -99,7 +101,7 @@ export class Grass
         const wind = varying(vec2())
         const bladePosition = varying(vec2())
 
-        this.bladeWidth = uniform(0.1 * (1 + this.surfaceOverflow * 0.5))
+        this.bladeWidth = uniform(0.1 * this.bladeWidthScale * (1 + this.surfaceOverflow * 0.5))
         this.bladeHeight = uniform(0.6 * (1 + this.surfaceOverflow * 0.5))
         this.bladeHeightRandomness = uniform(0.6)
         this.sizeUniform = uniform(this.size)

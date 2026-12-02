@@ -23,6 +23,22 @@ export class Audio
         }, 14)
     }
 
+    // Fetch every sound in the background once the world is on screen
+    loadDeferred()
+    {
+        this.groups.forEach((group) =>
+        {
+            for(const item of group.items)
+            {
+                if(!item.loaded)
+                {
+                    item.loaded = true
+                    item.howl.load()
+                }
+            }
+        })
+    }
+
     init()
     {
         this.initiated = true
@@ -78,7 +94,7 @@ export class Audio
             autoplay: (this.initiated && options.autoplay) ?? false,
             loop: options.loop ?? false,
             volume: options.volume ?? 0.5,
-            preload: options.preload ?? true,
+            preload: options.preload ?? false,
             onloaderror: () =>
             {
                 console.error(`Audio > Load error > ${options.path}`, options)
@@ -98,7 +114,7 @@ export class Audio
         item.lastPlay = -Infinity
         item.onPlaying = options.onPlaying ?? null
         item.onPlay = options.onPlay ?? null
-        item.loaded = options.preload ?? true
+        item.loaded = options.preload ?? false
         item.autoplay = options.autoplay ?? false
         item.playing = (this.initiated && options.autoplay) ?? false
         item.id = group.items.length

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import draco3d from 'draco3dgltf'
+import { weld } from '@gltf-transform/functions'
 import { FontLoader } from 'three/addons/loaders/FontLoader.js'
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js'
 import career, { careerStart, careerEnd } from '../sources/data/career.js'
@@ -136,6 +137,9 @@ for(const [input, output] of [[process.argv[2], 'static/areas/areas.glb'], [proc
     }
     console.log(' career lines', career.length)
 
+    await doc.transform(weld())
+    const draco = doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'KHR_draco_mesh_compression')
+    if(draco) draco.setEncoderOptions({ method: 1, quantizationVolume: 'mesh', quantizationBits: { POSITION: 12, NORMAL: 6, TEX_COORD: 6, COLOR: 2, GENERIC: 2 } })
     await io.write(output, doc)
     console.log(' written', fs.statSync(output).size)
 }
