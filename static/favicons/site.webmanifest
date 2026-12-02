@@ -1,6 +1,6 @@
 {
-  "name": "Bruno's",
-  "short_name": "Bruno's",
+  "name": "Saitec's folio",
+  "short_name": "Saitec",
   "icons": [
     {
       "src": "/favicons/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#1c171f",
+  "background_color": "#1c171f",
   "display": "standalone"
 }
