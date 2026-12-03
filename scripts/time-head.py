@@ -1,10 +1,11 @@
 """Swap the folio's <head> details for the booking site: title, share card, sticker favicon."""
-import re, sys
+import os, re, sys
 
 path = sys.argv[1]
 html = open(path, encoding='utf-8').read()
 
-URL = 'https://time.5aitec.com/'
+# Where the site lives. Switch to https://time.5aitec.com/ once the domain points at GitHub Pages.
+URL = os.environ.get('TIME_URL') or 'https://saitec.github.io/time/'
 TITLE = 'Book time with Sai'
 DESC = 'Drive a tiny car. Grab a slot. No forms, no back and forth.'
 IMAGE = URL + 'time/og.jpg'

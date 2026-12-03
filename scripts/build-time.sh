@@ -5,8 +5,9 @@ set -e
 [ -f .env ] || cp .env.example .env
 VITE_TIME_ONLY=1 npm run build
 bash scripts/slim-dist.sh
-python3 scripts/time-head.py dist/index.html
+TIME_URL="${TIME_DOMAIN:+https://$TIME_DOMAIN/}" python3 scripts/time-head.py dist/index.html
 cd dist
-echo "time.5aitec.com" > CNAME
+# Custom domain only once DNS points here: TIME_DOMAIN=time.5aitec.com npm run build:time
+[ -n "$TIME_DOMAIN" ] && echo "$TIME_DOMAIN" > CNAME
 touch .nojekyll
 echo "Built the time site in dist/."
