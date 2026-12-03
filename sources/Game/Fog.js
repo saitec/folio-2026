@@ -15,7 +15,8 @@ export class Fog
         this.radialEnd = uniform(1)
 
         const colorMix = vec2(viewportUV.xy).sub(this.radialCenter).length().smoothstep(this.radialStart, this.radialEnd)
-        this.color = mix(this.colorA, this.colorB, colorMix)
+        // Slim booking site: one calm tone instead of a screen gradient; the edge glow brings the colour
+        this.color = isTimeOnly() ? mix(this.colorA, this.colorB, 0.5) : mix(this.colorA, this.colorB, colorMix)
         this.game.scene.backgroundNode = this.color
 
         this.near = uniform(this.game.view.optimalArea.nearDistance)
