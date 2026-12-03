@@ -43,7 +43,7 @@
      ▲              ▲       ▲       ▲              ▲
      └──────────────┴───────┼───────┴──────────────┘
                             │
-        🏁 race · 🎳 bowling · 🍪 cookies · ⏳ time machine
+        🏁 race · 🎳 bowling · 🍪 cookies · ⏳ book time
 ```
 
 Drive anywhere. Crash into anything. Every zone tells one part of the story.
@@ -203,6 +203,31 @@ cp .env.example .env      # skip this and the intro never ends
 npm install --force
 npm run dev               # opens localhost
 ```
+
+## book time
+
+Want to talk? Drive to the TV with my clock on it.
+
+```
+   ┌────────────────────┐
+   │  sai · bangalore   │      bump it  →  it shows your time
+   │      10:42         │      interact →  the booking opens
+   │     ● around       │
+   └────────────────────┘
+
+   01 when ──▶ 02 what ──▶ 03 pick ──▶ 04 done
+   our overlap   the topic    my real       see you
+   on a 24h dial              calendar      soon 🎉
+```
+
+Skip the drive. Open [saitec.github.io/folio-2026/#time](https://saitec.github.io/folio-2026/#time).
+You land at the clock and the booking opens.
+Any `time.` domain does the same.
+
+The slots come from my Google Calendar.
+Change the calendar, city or topics in `sources/data/time.js`.
+
+---
 
 ## change the story
 

@@ -785,6 +785,108 @@
                 </div>
             </div>
 
+            <!-- Book time -->
+            <div class="js-modal modal book-time" data-name="book-time" data-step="when" role="dialog" aria-label="Book time with Sai">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close" aria-label="Close">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy" alt="">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="bt-head">
+                            <div class="bt-kicker">⏳ time with sai</div>
+                            <nav class="bt-rail" aria-label="Steps">
+                                <button class="js-bt-rail-item bt-rail-item" data-step="when"><span class="bt-rail-dot"></span>when</button>
+                                <span class="bt-rail-line"></span>
+                                <button class="js-bt-rail-item bt-rail-item" data-step="what"><span class="bt-rail-dot"></span>what</button>
+                                <span class="bt-rail-line"></span>
+                                <button class="js-bt-rail-item bt-rail-item" data-step="pick"><span class="bt-rail-dot"></span>pick</button>
+                                <span class="bt-rail-line"></span>
+                                <button class="js-bt-rail-item bt-rail-item" data-step="done" tabindex="-1"><span class="bt-rail-dot"></span>done</button>
+                            </nav>
+                        </div>
+
+                        <div class="js-bt-stage bt-stage">
+
+                            <!-- When -->
+                            <section class="js-bt-step bt-step is-active" data-step="when">
+                                <h2 class="bt-title">Let's find our <em>overlap.</em></h2>
+                                <div class="bt-when">
+                                    <svg class="js-bt-dial bt-dial" role="img" aria-label="Your day as a clock, with Sai's hours glowing"></svg>
+                                    <div class="bt-clocks">
+                                        <div class="bt-clock is-you">
+                                            <span class="bt-clock-label">your time · <span class="js-bt-you-zone"></span></span>
+                                            <span class="js-bt-you bt-clock-value">--:--</span>
+                                        </div>
+                                        <div class="bt-clock is-sai">
+                                            <span class="bt-clock-label">my time · bangalore</span>
+                                            <span class="js-bt-sai bt-clock-value">--:--</span>
+                                            <span class="js-bt-sai-state bt-clock-state"></span>
+                                        </div>
+                                        <p class="js-bt-overlap bt-copy"></p>
+                                        <p class="js-bt-window bt-copy is-soft"></p>
+                                    </div>
+                                </div>
+                                <div class="bt-actions">
+                                    <span class="bt-hint">No forms. No back and forth.</span>
+                                    <button class="js-bt-focus button bt-primary" data-go="what">what's it about →</button>
+                                </div>
+                            </section>
+
+                            <!-- What -->
+                            <section class="js-bt-step bt-step is-after" data-step="what" aria-hidden="true">
+                                <h2 class="bt-title">What do we <em>talk about?</em></h2>
+                                <p class="bt-copy">Pick one. It helps me prep.</p>
+                                <div class="js-bt-topics bt-topics"></div>
+                                <div class="bt-actions">
+                                    <button class="button bt-ghost" data-go="when">← back</button>
+                                    <button class="js-bt-topic-next js-bt-focus button bt-primary" data-go="pick">see open slots →</button>
+                                </div>
+                            </section>
+
+                            <!-- Pick -->
+                            <section class="js-bt-step bt-step is-after" data-step="pick" aria-hidden="true">
+                                <div class="bt-pick-head">
+                                    <h2 class="bt-title">Grab a <em>slot.</em></h2>
+                                    <div class="bt-pick-bar">
+                                        <span class="js-bt-topic-label bt-pill"></span>
+                                        <button class="js-bt-copy bt-link">copy a note for the invite</button>
+                                        <a class="js-bt-external bt-link" target="_blank" rel="noopener">open in a new tab ↗</a>
+                                    </div>
+                                </div>
+                                <div class="js-bt-frame bt-frame">
+                                    <div class="bt-frame-loading">
+                                        <span class="bt-hourglass">⏳</span>
+                                        warming up my calendar
+                                    </div>
+                                    <iframe class="js-bt-iframe" title="Sai's open slots" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                </div>
+                                <div class="bt-actions">
+                                    <button class="button bt-ghost" data-go="what">← back</button>
+                                    <button class="js-bt-focus button bt-primary" data-go="done">i booked it ✓</button>
+                                </div>
+                            </section>
+
+                            <!-- Done -->
+                            <section class="js-bt-step bt-step is-after" data-step="done" aria-hidden="true">
+                                <div class="bt-done">
+                                    <div class="bt-done-mark">✓</div>
+                                    <h2 class="bt-title">See you <em>soon.</em></h2>
+                                    <p class="js-bt-summary bt-copy"></p>
+                                    <p class="bt-copy is-soft">Need to move it? The invite has a reschedule link.</p>
+                                    <p class="bt-ps">p.s. bring one weird idea.</p>
+                                </div>
+                                <div class="bt-actions is-center">
+                                    <button class="js-bt-drive js-bt-focus button bt-primary">back to driving 🚗</button>
+                                </div>
+                            </section>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="js-modal modal map" data-name="map">
 
                 <button class="js-close close">
