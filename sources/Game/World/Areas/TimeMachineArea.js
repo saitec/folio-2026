@@ -266,6 +266,38 @@ export class TimeMachineArea extends Area
         })()
 
         screenMesh.material = material
+
+        // Starting right here (time site or #time): the "click to start" label sits in front of the TV.
+        // Keep the TV hidden through the intro, then pop it in once you start.
+        if(this.game.respawns.defaultName === 'timeMachine')
+        {
+            const tvObject = tv.userData.object && tv.userData.object.visual ? tv.userData.object.visual.object3D : tv
+            const hidden = [ tvObject, screenMesh ].filter((item, index, list) => item && list.indexOf(item) === index)
+            const scales = hidden.map(item => item.scale.clone())
+            for(const item of hidden)
+                item.visible = false
+
+            const reveal = () =>
+            {
+                const filters = this.game.inputs.filters
+                if(!(filters.has('wandering') && !filters.has('intro')))
+                {
+                    setTimeout(reveal, 250)
+                    return
+                }
+
+                setTimeout(() =>
+                {
+                    hidden.forEach((item, index) =>
+                    {
+                        item.visible = true
+                        item.scale.copy(scales[index]).multiplyScalar(0.001)
+                        gsap.to(item.scale, { x: scales[index].x, y: scales[index].y, z: scales[index].z, duration: 0.7, ease: 'back.out(2)' })
+                    })
+                }, 900)
+            }
+            reveal()
+        }
     }
 
     setAchievement()
