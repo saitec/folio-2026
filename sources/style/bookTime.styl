@@ -81,27 +81,53 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 .bt-side {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 26px 24px;
+    justify-content: center;
+    gap: 16px;
+    padding: 22px 24px;
     border-right: 2px solid var(--bt-line);
-    overflow-y: auto;
-    scrollbar-width: thin;
+    overflow: hidden;
 }
-.bt-hello { display: flex; gap: 14px; align-items: center; }
+.bt-hello { display: flex; flex-direction: column; gap: 2px; }
+.bt-hero { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; min-height: 136px; }
+.bt-mood {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--bt-green-ink);
+    background: var(--bt-green);
+    box-shadow: 0 4px 0 var(--bt-green-d);
+}
+.bt-mood::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    margin-top: -9px;
+    border: 9px solid transparent;
+    border-left: none;
+    border-right-color: var(--bt-green);
+}
 .bt-badge {
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 136px;
+    height: 136px;
     padding: 0;
     border: none;
     background: none;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     animation: bt-wiggle 3.2s ease-in-out infinite;
     filter: drop-shadow(0 4px 0 var(--bt-line-d));
 }
-.bt-badge img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bt-badge { display: block; flex: 0 0 auto; overflow: visible; }
+.bt-badge img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .bt-badge.is-boing { animation: bt-boing 0.5s var(--bt-pop); }
 @keyframes bt-boing { 0% { transform: scale(0.6) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes bt-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
@@ -195,6 +221,8 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 /* Topic chips */
 .bt-topics { display: flex; flex-wrap: wrap; gap: 8px; }
 .bt-chip {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     padding: 9px 13px;
     border-radius: 14px;
     border: 2px solid var(--bt-line);
@@ -266,6 +294,8 @@ html:not(.is-mode-touch) .bt-link:hover { color: #fff; text-decoration: underlin
 
 /* Chunky buttons */
 .bt-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     height: 50px;
     padding: 0 22px;
     border-radius: 16px;
@@ -333,11 +363,20 @@ html:not(.is-mode-touch) .bt-btn:hover { filter: brightness(1.06); }
     }
     .bt-view.is-book { display: flex; flex-direction: column; height: auto; }
     .bt-side { border-right: none; border-bottom: 2px solid var(--bt-line); overflow: visible; padding: 20px 18px; gap: 16px; }
-    .bt-hello { padding-right: 40px; }
+    .bt-hero { padding-right: 40px; }
     .bt-main { padding: 14px; }
-    .bt-frame { flex: 0 0 auto; height: 620px; }
-    .bt-foot { position: sticky; bottom: 0; padding: 10px 0 4px; background: var(--bt-bg); }
-    .modals .book-time .content .bt-x { top: 10px; right: 10px; }
+    .bt-frame { flex: 0 0 auto; height: min(640px, calc(100dvh - 110px)); }
+    .bt-foot { position: sticky; bottom: 0; padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--bt-bg); }
+    .modals .book-time .content { padding-top: env(safe-area-inset-top); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .modals .book-time .content .bt-x { top: calc(8px + env(safe-area-inset-top)); right: 8px; width: 44px; height: 44px; }
+    .bt-badge { width: 104px; height: 104px; animation: none; }
+    .bt-hero { min-height: 104px; }
+    .bt-side { justify-content: flex-start; }
+    .bt-mood { font-size: 14px; }
+    .bt-title { font-size: 23px; }
+    .bt-clock-time { font-size: 22px; }
+    .bt-chip { padding: 8px 11px; font-size: 13px; }
+    .bt-btn { height: 52px; }
     .bt-view.is-done { min-height: 100dvh; }
 }
 
@@ -355,9 +394,11 @@ html.is-time-only.is-preloaded .bt-cta {
     display: block;
     position: fixed;
     left: 50%;
-    bottom: 28px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     z-index: 9;
     height: 58px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     padding: 0 30px;
     border-radius: 18px;
     border: 2px solid var(--bt-green);
@@ -394,7 +435,12 @@ html.is-time-only.input-filter-intro .bt-cta {
     transform: rotate(var(--rotation)) scale(0);
     animation: bt-sticker-pop 0.45s var(--bt-pop) forwards;
     filter: drop-shadow(0 6px 0 rgba(20, 14, 33, 0.6));
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
 }
+/* Phones: no shadow filter, it costs frames */
+@media (pointer: coarse), (max-width: 600px) { .bt-sticker { filter: none; } .bt-bubble { font-size: 12px; padding: 6px 10px; } }
+html.is-quality-low .bt-sticker { filter: none; }
 button.bt-sticker { pointer-events: auto; cursor: pointer; }
 .bt-sticker img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
 .bt-sticker.is-out { animation: bt-sticker-out 0.35s ease-in forwards; }

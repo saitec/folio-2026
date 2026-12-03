@@ -93,6 +93,7 @@ export class BookTime
         this.clocks.segments = [ ...this.element.querySelectorAll('.js-bt-seg') ]
         this.clocks.now = $('.js-bt-now')
         this.clocks.window = $('.js-bt-window')
+        this.clocks.mood = $('.js-bt-mood')
 
         this.clocks.update = () =>
         {
@@ -110,6 +111,8 @@ export class BookTime
             this.element.classList.toggle('is-sai-around', isAround)
             if(this.eggs)
                 this.eggs.setMood(isAround ? 'around' : isEarly ? 'early' : 'asleep')
+            if(this.clocks.mood && !this.clocks.mood.dataset.locked)
+                this.clocks.mood.textContent = isAround ? 'i\'m up. grab a slot.' : isEarly ? 'coffee loading. book anyway.' : 'asleep. book now, i\'ll see it at breakfast.'
 
             // Sai's open hours on the visitor's 24 hours, split when they wrap past midnight
             const from = ((timeData.openFrom + delta) % 24 + 24) % 24
@@ -147,6 +150,9 @@ export class BookTime
         this.topics = {}
         this.topics.element = this.element.querySelector('.js-bt-topics')
         this.topics.buttons = []
+        this.topics.update = () => {}
+        if(!this.topics.element)
+            return
 
         for(const topic of timeData.topics)
         {
@@ -251,7 +257,7 @@ export class BookTime
 
         this.done.show = () =>
         {
-            this.done.summary.textContent = `${this.topic ? this.topic.about : 'We\'ll keep it open.'} The invite lands in your inbox.`
+            this.done.summary.textContent = `${this.topic ? this.topic.about : 'We\'ll keep it open.'} The invite is on its way.`
             this.setState('done')
 
             try { localStorage.setItem('bookedTime', Date.now()) } catch(error) {}

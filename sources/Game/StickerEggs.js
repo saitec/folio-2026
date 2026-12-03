@@ -2,9 +2,91 @@ import { Game } from './Game.js'
 import { isTimeOnly } from './utilities/timeLink.js'
 
 const BASE = 'time/stickers/'
-const NAMES = [ 'nose', 'smug', 'doge-eye', 'bald', 'doge', 'side-eye', 'scream', 'lime-cat' ]
+
+// Every face in the pack
+const range = (prefix, from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${prefix}-${from + i}`)
+const NAMES = [
+    'nose', 'smug', 'doge-eye', 'bald', 'doge', 'side-eye', 'scream', 'lime-cat',
+    ...range('dog', 2, 9),
+    ...range('retro', 1, 9),
+    ...range('scifi', 1, 9),
+    ...range('emoji', 1, 9),
+    ...range('expr', 1, 9),
+    ...range('vr', 1, 9),
+]
+
+// Faces that come with their own line
+const LINES = {
+    'nose': 'psst. book time.',
+    'side-eye': 'still driving?',
+    'doge-eye': 'the calendar is waiting',
+    'bald': 'big brain move: book it',
+    'doge': 'much time. very slot.',
+    'dog-5': 'my dog says book it',
+    'dog-6': 'cozy. now book.',
+    'dog-8': 'no booking? sad ears.',
+    'retro-1': 'my calendar crashed. kidding.',
+    'retro-2': 'low battery. book fast.',
+    'retro-3': 'on camera. say hi.',
+    'retro-4': 'still loading your booking…',
+    'retro-5': 'tangled? one tap fixes it.',
+    'retro-6': 'save the date. literally.',
+    'retro-7': 'servers are warm. slots are open.',
+    'retro-8': 'you cracked me. book me.',
+    'retro-9': 'click me. go on.',
+    'scifi-1': 'my calendar is on fire',
+    'scifi-2': 'bubble of free time',
+    'scifi-3': 'glitching. book before i vanish.',
+    'scifi-4': 'broadcasting from the past',
+    'scifi-5': 'hologram sai says hi',
+    'scifi-6': 'neurons firing. book.',
+    'scifi-7': 'target locked: your slot',
+    'scifi-8': 'charged up for a call',
+    'scifi-9': 'compute is ready',
+    'emoji-1': 'i see you',
+    'emoji-2': 'idea: grab a slot',
+    'emoji-3': 'thinking about booking?',
+    'emoji-4': 'dead serious. book.',
+    'emoji-5': 'melting. book me.',
+    'emoji-6': 'hot slots right now',
+    'emoji-7': 'wake me with an invite',
+    'emoji-8': 'awkward. you have not booked.',
+    'emoji-9': 'shiny new slot',
+    'expr-1': 'wait, you came back?',
+    'expr-2': 'hmm, interesting driving',
+    'expr-3': 'ha. you found me.',
+    'expr-6': 'okay, serious face. book.',
+    'expr-8': 'heh. the calendar.',
+    'vr-1': 'whoa, real life',
+    'vr-2': 'in a meeting. kidding.',
+    'vr-3': 'i saw that drift',
+    'vr-7': 'scanning for free slots',
+}
+const FALLBACK_LINES = [ 'hi.', 'book time?', 'over here 👋', 'one slot. one tap.', 'the pane opens if you tap me' ]
+
+// Shuffle bag: every face shows once before any repeats
+class Bag
+{
+    constructor(items) { this.items = items; this.pile = [] }
+    next(avoid = null)
+    {
+        if(!this.pile.length)
+        {
+            this.pile = [ ...this.items ]
+            for(let i = this.pile.length - 1; i > 0; i--)
+            {
+                const j = Math.floor(Math.random() * (i + 1))
+                ;[ this.pile[i], this.pile[j] ] = [ this.pile[j], this.pile[i] ]
+            }
+            if(avoid && this.pile.length > 1 && this.pile[this.pile.length - 1] === avoid)
+                this.pile.unshift(this.pile.pop())
+        }
+        return this.pile.pop()
+    }
+}
 
 export const stickerUrl = (name) => `${BASE}${name}.webp`
+export const randomSticker = () => NAMES[Math.floor(Math.random() * NAMES.length)]
 
 /**
  * Sticker eggs
@@ -34,17 +116,35 @@ export class StickerEggs
 
     preload()
     {
-        for(const name of NAMES)
+        this.bags = {
+            all: new Bag(NAMES),
+            peek: new Bag(NAMES.filter(name => name !== 'lime-cat')),
+            honk: new Bag([ 'scream', 'expr-1', 'expr-7', 'vr-1', 'vr-8', 'vr-9', 'dog-7', 'retro-8', 'expr-4', 'emoji-8' ]),
+            bump: new Bag([ 'doge-eye', 'retro-1', 'retro-4', 'scifi-7', 'emoji-4', 'expr-9', 'vr-4', 'scifi-3' ]),
+        }
+
+        // Warm the next few faces so they pop without a blank frame
+        this.warm = (name) =>
         {
             const image = new Image()
             image.decoding = 'async'
             image.src = stickerUrl(name)
         }
+        for(const name of [ 'smug', 'emoji-7', 'retro-2', 'doge-eye', 'scream' ])
+            this.warm(name)
     }
 
     // One face, popped somewhere on screen, with an optional speech bubble
     pop(name, { x = 50, y = 50, size = 140, rotation = 0, text = '', duration = 1600, from = 'pop', onClick = null } = {})
     {
+        const isSmall = window.innerWidth < 600
+        if(isSmall)
+        {
+            size = Math.round(size * 0.68)
+            if(from !== 'left' && from !== 'right')
+                x = Math.min(78, Math.max(22, x))
+        }
+
         const element = document.createElement(onClick ? 'button' : 'div')
         element.className = `bt-sticker is-${from}`
         element.style.left = `${x}%`
@@ -73,6 +173,9 @@ export class StickerEggs
     // Faces fall from the sky
     rain(count = 18)
     {
+        if(window.innerWidth < 600)
+            count = Math.min(count, 12)
+
         for(let i = 0; i < count; i++)
         {
             setTimeout(() =>
@@ -80,10 +183,10 @@ export class StickerEggs
                 const element = document.createElement('div')
                 element.className = 'bt-sticker is-rain'
                 element.style.left = `${Math.random() * 100}%`
-                element.style.setProperty('--size', `${70 + Math.random() * 90}px`)
+                element.style.setProperty('--size', `${(window.innerWidth < 600 ? 50 : 70) + Math.random() * (window.innerWidth < 600 ? 50 : 90)}px`)
                 element.style.setProperty('--rotation', `${(Math.random() - 0.5) * 720}deg`)
                 element.style.setProperty('--fall', `${1.6 + Math.random() * 1.4}s`)
-                element.innerHTML = `<img src="${stickerUrl(NAMES[i % NAMES.length])}" alt="" draggable="false">`
+                element.innerHTML = `<img src="${stickerUrl(this.bags.all.next())}" alt="" draggable="false">`
                 this.layer.appendChild(element)
                 setTimeout(() => element.remove(), 3400)
             }, i * 90)
@@ -101,12 +204,19 @@ export class StickerEggs
 
         this.badge.image = this.badge.querySelector('img')
         this.badge.seen = new Set()
-        this.badge.index = 0
+        this.badges = new Bag(NAMES)
 
         this.badge.addEventListener('click', () =>
         {
-            this.badge.index = (this.badge.index + 1) % NAMES.length
-            const name = NAMES[this.badge.index]
+            const name = this.badges.next(this.badge.current)
+            this.badge.current = name
+            const mood = this.bookTime.element.querySelector('.js-bt-mood')
+            if(mood)
+            {
+                mood.dataset.locked = '1'
+                mood.textContent = LINES[name] || FALLBACK_LINES[Math.floor(Math.random() * FALLBACK_LINES.length)]
+            }
+            this.warm(this.badges.pile[this.badges.pile.length - 1] || 'smug')
             this.badge.seen.add(name)
             this.badge.image.src = stickerUrl(name)
             this.badge.classList.remove('is-boing')
@@ -114,11 +224,17 @@ export class StickerEggs
             this.badge.classList.add('is-boing')
             this.bookTime.playClick(true)
 
-            if(this.badge.seen.size === NAMES.length)
+            const seen = this.badge.seen.size
+            if(seen === NAMES.length)
             {
                 this.badge.seen.clear()
-                this.rain(24)
-                this.pop('lime-cat', { x: 50, y: 18, size: 120, text: 'ok, you found all my faces.', duration: 2400 })
+                this.rain(30)
+                this.pop('lime-cat', { x: 50, y: 18, size: 130, text: `you found all ${NAMES.length} of my faces. legend.`, duration: 3000 })
+            }
+            else if(seen % 12 === 0)
+            {
+                this.rain(10)
+                this.pop('lime-cat', { x: 50, y: 18, size: 110, text: `${seen} faces down. ${NAMES.length - seen} to go.`, duration: 2200 })
             }
         })
     }
@@ -128,7 +244,7 @@ export class StickerEggs
         if(!this.badge || this.badge.seen.size)
             return
 
-        const name = mood === 'around' ? 'smug' : mood === 'early' ? 'bald' : 'doge'
+        const name = mood === 'around' ? 'expr-3' : mood === 'early' ? 'retro-2' : 'emoji-7'
         if(!this.badge.image.src.endsWith(`${name}.webp`))
             this.badge.image.src = stickerUrl(name)
     }
@@ -138,13 +254,10 @@ export class StickerEggs
      */
     setPeekaboo()
     {
-        const peeks = [
-            { name: 'nose', from: 'bottom', text: 'psst. book time.' },
-            { name: 'side-eye', from: 'left', text: 'still driving?' },
-            { name: 'doge-eye', from: 'right', text: 'the calendar is waiting' },
-            { name: 'bald', from: 'bottom', text: 'big brain move: book it' },
-        ]
+        const edges = [ 'bottom', 'left', 'right', 'bottom' ]
         let index = 0
+        let upcoming = this.bags.peek.next()
+        this.warm(upcoming)
 
         const schedule = () =>
         {
@@ -155,7 +268,14 @@ export class StickerEggs
 
                 if(isDriving && !document.hidden)
                 {
-                    const peek = peeks[index++ % peeks.length]
+                    const name = upcoming
+                    upcoming = this.bags.peek.next(name)
+                    this.warm(upcoming)
+                    const peek = {
+                        name,
+                        from: edges[index++ % edges.length],
+                        text: LINES[name] || FALLBACK_LINES[Math.floor(Math.random() * FALLBACK_LINES.length)]
+                    }
                     const position = peek.from === 'bottom'
                         ? { x: 20 + Math.random() * 60, y: 100 }
                         : { x: peek.from === 'left' ? 0 : 100, y: 30 + Math.random() * 40 }
@@ -200,7 +320,7 @@ export class StickerEggs
             count++
 
             const lines = [ 'AAAH', 'why the honk', 'i am right here', 'HONK BACK', 'okay okay' ]
-            this.pop(count % 4 === 0 ? 'lime-cat' : 'scream', {
+            this.pop(this.bags.honk.next(), {
                 x: 15 + Math.random() * 70,
                 y: 18 + Math.random() * 40,
                 size: 110 + Math.random() * 50,
@@ -217,14 +337,14 @@ export class StickerEggs
     bump()
     {
         const now = performance.now()
-        if(now - (this.lastBump || 0) < 3500)
+        if(now - (this.lastBump || 0) < 6000)
             return
         this.lastBump = now
 
         const lines = [ 'nope. stay close.', 'the edge of time', 'too far, come back' ]
         this.bumps = (this.bumps || 0) + 1
 
-        this.pop('doge-eye', {
+        this.pop(this.bags.bump.next(), {
             x: this.bumps % 2 ? 88 : 12,
             y: 70,
             size: 160,

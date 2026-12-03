@@ -27,7 +27,7 @@
             addEventListener('unhandledrejection', function(e){ if(/dynamically imported module|Importing a module script failed/i.test(String(e.reason && e.reason.message))) heal() })
         })()
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Saitec's folio</title>
 
     <meta name="description" content="My folio is a world you drive through.">
@@ -796,12 +796,13 @@
                         <!-- Book -->
                         <div class="bt-view is-book">
                             <div class="bt-side">
+                                <div class="bt-hero">
+                                    <button class="js-bt-badge bt-badge" type="button" aria-label="Sai's face. Tap me."><img src="time/stickers/expr-3.webp" alt="" draggable="false"></button>
+                                    <span class="js-bt-mood bt-mood">tap my face</span>
+                                </div>
                                 <div class="bt-hello">
-                                    <button class="js-bt-badge bt-badge" type="button" aria-label="Sai's face. Click me."><img src="time/stickers/smug.webp" alt="" draggable="false"></button>
-                                    <div>
-                                        <h2 class="bt-title">Book time with Sai</h2>
-                                        <p class="bt-sub">Pick a slot. No forms, no back and forth.</p>
-                                    </div>
+                                    <h2 class="bt-title">Book time with Sai</h2>
+                                    <p class="bt-sub">Pick a slot. I'll show up. Probably in these glasses.</p>
                                 </div>
 
                                 <div class="bt-clocks">
@@ -828,11 +829,6 @@
                                     <p class="js-bt-window bt-note"></p>
                                 </div>
 
-                                <div class="bt-what">
-                                    <div class="bt-label">what's it about? <span class="bt-optional">optional</span></div>
-                                    <div class="js-bt-topics bt-topics"></div>
-                                    <button class="js-bt-copy bt-link">copy a note for the invite</button>
-                                </div>
                             </div>
 
                             <div class="bt-main">

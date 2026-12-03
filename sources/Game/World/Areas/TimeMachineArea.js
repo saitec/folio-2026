@@ -4,6 +4,7 @@ import { Area } from './Area.js'
 import { Fn, texture, uv, vec2, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import timeData from '../../../data/time.js'
+import { randomSticker, stickerUrl } from '../../StickerEggs.js'
 
 /**
  * Book time
@@ -69,7 +70,7 @@ export class TimeMachineArea extends Area
         let mode = 0 // 0 = my time, 1 = your time, 2 = a face
 
         const face = new Image()
-        face.src = 'time/stickers/lime-cat.webp'
+        face.src = stickerUrl('lime-cat')
         face.onload = () => { if(mode === 2) draw() }
         let blink = false
 
@@ -126,7 +127,7 @@ export class TimeMachineArea extends Area
             context.textBaseline = 'middle'
             context.fillStyle = '#d5ff95'
             context.font = '900 18px Nunito, sans-serif'
-            context.fillText('who bumped me', width / 2, 228)
+            context.fillText(['who bumped me', 'ow. my face.', 'again?', 'nice driving'][bumps % 4], width / 2, 228)
             screenTexture.needsUpdate = true
         }
 
@@ -227,6 +228,8 @@ export class TimeMachineArea extends Area
             canCollide = false
             bumps++
             mode = (mode + 1) % 3
+            if(mode === 2)
+                face.src = stickerUrl(randomSticker())
             blink = false
             draw()
 
