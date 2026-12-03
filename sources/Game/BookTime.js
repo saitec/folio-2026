@@ -107,7 +107,7 @@ export class BookTime
             const saiHour = this.zones.hourIn(timeData.timeZone, now)
             const isAround = saiHour >= timeData.openFrom && saiHour < timeData.openTo
             const isEarly = saiHour >= 6 && saiHour < timeData.openFrom
-            this.clocks.saiState.textContent = isAround ? '🟢 around now' : isEarly ? '☕ early morning' : '😴 probably asleep'
+            this.clocks.saiState.textContent = isAround ? '👋 around now' : isEarly ? '☕ up early' : '😴 asleep'
             this.element.classList.toggle('is-sai-around', isAround)
             if(this.eggs)
                 this.eggs.setMood(isAround ? 'around' : isEarly ? 'early' : 'asleep')

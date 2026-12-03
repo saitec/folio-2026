@@ -15,6 +15,7 @@ export class TimeFence
         this.game = Game.getInstance()
 
         this.setShape()
+        this.setFog()
         this.setRing()
         this.setPull()
     }
@@ -50,19 +51,30 @@ export class TimeFence
         catch(error) {}
     }
 
-    // Glowing line: bright HDR color so the bloom pass gives it a soft halo, like the intro circle
+    setFog()
+    {
+        const war = this.game.fog && this.game.fog.war
+        if(!war)
+            return
+
+        war.center.value.set(this.center.x, this.center.z)
+        war.start.value = this.radius + 3
+        war.end.value = this.radius + 14
+    }
+
+    // Thin coral line on the floor; it only crosses the bloom threshold when you are right at it
     setRing()
     {
         this.glow = {
-            color: uniform(color('#c4f25f')),
-            intensity: uniform(2.2),
+            color: uniform(color('#ff8a84')),
+            intensity: uniform(0.85),
             near: 0
         }
 
         const material = new THREE.MeshBasicNodeMaterial()
         material.outputNode = vec4(this.glow.color.mul(this.glow.intensity), 1)
 
-        const line = new THREE.Mesh(new THREE.RingGeometry(this.radius - 0.09, this.radius + 0.09, 192, 1), material)
+        const line = new THREE.Mesh(new THREE.RingGeometry(this.radius - 0.05, this.radius + 0.05, 192, 1), material)
         line.rotation.x = - Math.PI * 0.5
         line.position.set(this.center.x, this.floorY + 0.04, this.center.z)
         line.renderOrder = 2
@@ -94,8 +106,9 @@ export class TimeFence
             // Glow: a slow breath, brighter as you get close
             const targetNear = Math.min(1, Math.max(0, depth))
             this.glow.near += (targetNear - this.glow.near) * 0.12
-            const breath = 0.35 * Math.sin(performance.now() * 0.0025)
-            this.glow.intensity.value = 2.2 + breath + this.glow.near * 4.5
+            // Quiet by default (under the bloom threshold, so no halo); a soft glow only right at the edge
+            const breath = 0.06 * Math.sin(performance.now() * 0.0025)
+            this.glow.intensity.value = 0.85 + breath + this.glow.near * 0.9
 
             if(depth > 0)
             {
@@ -125,6 +138,22 @@ export class TimeFence
                 // Sai panics, but only on a real push outward
                 if(depth > 0.75 && outward > 2.5 && this.game.bookTime && this.game.bookTime.eggs)
                     this.game.bookTime.eggs.bump()
+            }
+
+            // Out past the line: "come back here". Back in the middle: "hola, welcome back"
+            const eggs = this.game.bookTime && this.game.bookTime.eggs
+            if(eggs)
+            {
+                if(depth > 1.15 && !this.wasOut)
+                {
+                    this.wasOut = true
+                    eggs.leaving()
+                }
+                else if(depth < 0.2 && this.wasOut)
+                {
+                    this.wasOut = false
+                    eggs.welcomeBack()
+                }
             }
 
             // Jumped way out or fell: quietly back to the clock

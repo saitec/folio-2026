@@ -1,5 +1,6 @@
 import { color, float, mix, positionWorld, rangeFogFactor, screenCoordinate, uniform, vec2, vec3, viewportUV } from 'three/tsl'
 import { Game } from './Game.js'
+import { isTimeOnly } from './utilities/timeLink.js'
 
 export class Fog
 {
@@ -21,6 +22,20 @@ export class Fog
         this.far = uniform(this.game.view.optimalArea.farDistance)
         this.strength = rangeFogFactor(this.near, this.far)
         // this.strength = float(1)
+
+        // Slim booking site: fog of war. Past the ring the world melts into the night,
+        // so there is nothing out there to look at (or to draw).
+        if(isTimeOnly())
+        {
+            const respawn = this.game.respawns.getByName('timeMachine')
+            this.war = {
+                center: uniform(vec2(respawn ? respawn.position.x : 0, respawn ? respawn.position.z : 0)),
+                start: uniform(13),
+                end: uniform(24)
+            }
+            const distance = positionWorld.xz.sub(this.war.center).length()
+            this.strength = rangeFogFactor(this.near, this.far).max(distance.smoothstep(this.war.start, this.war.end))
+        }
 
         this.game.ticker.events.on('tick', () =>
         {

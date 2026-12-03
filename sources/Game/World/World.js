@@ -27,6 +27,7 @@ import { Lanterns } from './Lanterns.js'
 import { Fences } from './Fences.js'
 import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
+import { isTimeOnly } from '../utilities/timeLink.js'
 
 export class World
 {
@@ -41,6 +42,20 @@ export class World
         // this.setNormalTest()
         // this.setTestMesh()
         // this.setTestShadow()
+    }
+
+    // Slim booking site: only keep what stands near the ring; the fog hides the rest anyway
+    nearTime(children)
+    {
+        if(!isTimeOnly())
+            return children
+
+        const respawn = this.game.respawns.getByName('timeMachine')
+        if(!respawn)
+            return children
+
+        const near = children.filter(child => Math.hypot(child.position.x - respawn.position.x, child.position.z - respawn.position.z) < 42)
+        return near.length ? near : children.slice(0, 1)
     }
 
     step(step)
@@ -65,9 +80,9 @@ export class World
             this.snow = new Snow()
             this.visualTornado = new VisualTornado()
             this.bushes = new Bushes()
-            this.birchTrees = new Trees('Birch Tree', this.game.resources.birchTreesVisualModel.scene, this.game.resources.birchTreesReferencesModel.scene.children, '#ff4f2b', '#ff903f')
-            this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.game.resources.oakTreesReferencesModel.scene.children, '#b4b536', '#d8cf3b')
-            this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.game.resources.cherryTreesReferencesModel.scene.children, '#ff6d6d', '#ff9990')
+            this.birchTrees = new Trees('Birch Tree', this.game.resources.birchTreesVisualModel.scene, this.nearTime(this.game.resources.birchTreesReferencesModel.scene.children), '#ff4f2b', '#ff903f')
+            this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.nearTime(this.game.resources.oakTreesReferencesModel.scene.children), '#b4b536', '#d8cf3b')
+            this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.nearTime(this.game.resources.cherryTreesReferencesModel.scene.children), '#ff6d6d', '#ff9990')
             this.flowers = new Flowers()
             this.bricks = new Bricks()
             this.fences = new Fences()

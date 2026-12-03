@@ -332,6 +332,37 @@ export class StickerEggs
     }
 
     /**
+     * Left the ring: a big face from the side, begging. Back in: a hello.
+     */
+    leaving()
+    {
+        const now = performance.now()
+        if(now - (this.lastLeave || 0) < 2500)
+            return
+        this.lastLeave = now
+        this.lastBump = now
+
+        const lines = [ 'oi. come back here.', 'where are you going', 'nothing out there but fog', 'the slots are THIS way', 'come baaack' ]
+        const faces = [ 'expr-1', 'scream', 'vr-1', 'doge-eye', 'expr-9' ]
+        this.leaves = (this.leaves || 0) + 1
+        const side = this.leaves % 2 ? 'left' : 'right'
+        this.pop(faces[this.leaves % faces.length], { x: side === 'left' ? 0 : 100, y: 52, size: 240, from: side, text: lines[this.leaves % lines.length], duration: 2200 })
+    }
+
+    welcomeBack()
+    {
+        const now = performance.now()
+        if(now - (this.lastWelcome || 0) < 2500)
+            return
+        this.lastWelcome = now
+
+        const lines = [ 'hola, welcome back 👋', 'missed you. book a slot?', 'ah, you came back', 'see? the ring is cozy' ]
+        const faces = [ 'expr-3', 'expr-8', 'dog-6', 'emoji-9' ]
+        this.welcomes = (this.welcomes || 0) + 1
+        this.pop(faces[this.welcomes % faces.length], { x: 50, y: 100, size: 210, from: 'bottom', text: lines[this.welcomes % lines.length], duration: 2200, onClick: () => this.bookTime.open() })
+    }
+
+    /**
      * Fence: bump the edge of the ring and Sai panics
      */
     bump()

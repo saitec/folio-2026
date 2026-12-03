@@ -109,7 +109,7 @@ export class TimeMachineArea extends Area
 
         const drawFace = () =>
         {
-            context.fillStyle = '#16301a'
+            context.fillStyle = '#2b1020'
             context.fillRect(0, 0, width, height)
             if(face.complete && face.naturalWidth)
             {
@@ -125,7 +125,7 @@ export class TimeMachineArea extends Area
                 context.fillRect(0, y, width, 2)
             context.textAlign = 'center'
             context.textBaseline = 'middle'
-            context.fillStyle = '#d5ff95'
+            context.fillStyle = '#ffb0aa'
             context.font = '900 18px Nunito, sans-serif'
             context.fillText(['who bumped me', 'ow. my face.', 'again?', 'nice driving'][bumps % 4], width / 2, 228)
             screenTexture.needsUpdate = true
@@ -170,14 +170,14 @@ export class TimeMachineArea extends Area
 
             // Big clock
             context.fillStyle = '#ffffff'
-            context.shadowColor = isMine ? '#d5ff95' : '#7ee0ff'
+            context.shadowColor = isMine ? '#ffb0aa' : '#7ee0ff'
             context.shadowBlur = 16
             context.font = '900 78px Nunito, sans-serif'
             const colon = blink ? ':' : ' '
             context.fillText(`${hour}${colon}${minute}`, width / 2, 112)
             context.shadowBlur = 0
 
-            context.fillStyle = isMine ? '#d5ff95' : '#7ee0ff'
+            context.fillStyle = isMine ? '#ffb0aa' : '#7ee0ff'
             context.font = '900 24px Nunito, sans-serif'
             context.fillText(period, width / 2, 162)
 
@@ -189,7 +189,7 @@ export class TimeMachineArea extends Area
             context.beginPath()
             context.roundRect((width - statusWidth) / 2, 186, statusWidth, 32, 16)
             context.fill()
-            context.fillStyle = isMine && isAround ? '#d5ff95' : 'rgba(255, 255, 255, 0.85)'
+            context.fillStyle = isMine && isAround ? '#ffb0aa' : 'rgba(255, 255, 255, 0.85)'
             context.fillText(status, width / 2, 203)
 
             // Bottom prompt
