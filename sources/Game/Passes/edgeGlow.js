@@ -6,7 +6,7 @@ import { atan, step, exp, float, floor, fract, max, min, mix, screenSize, unifor
  * slides slowly around it on a loop. No noise, no pulsing: just a calm drift.
  * Only edge pixels get light; the middle of the screen stays untouched.
  */
-export function edgeGlow(input, time, { strength = 0.42 } = {})
+export function edgeGlow(input, time, { strength = 0.2 } = {})
 {
     const glowStrength = uniform(strength)
 
@@ -37,8 +37,8 @@ export function edgeGlow(input, time, { strength = 0.42 } = {})
     const color = mix(from, to, f)
 
     // One wide blurred haze plus a faint crisp line right at the edge
-    const haze = exp(edge.div(0.045).negate()).mul(0.75)
-    const line = exp(edge.div(0.006).negate()).mul(0.35)
+    const haze = exp(edge.div(0.028).negate()).mul(0.6)
+    const line = exp(edge.div(0.004).negate()).mul(0.2)
     const light = haze.add(line)
 
     // Screen blend, safe on HDR input: above 1 it simply adds nothing
