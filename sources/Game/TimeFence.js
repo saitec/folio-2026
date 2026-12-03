@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { color, uniform, vec4 } from 'three/tsl'
+import { color, float, positionLocal, uniform, vec4 } from 'three/tsl'
 import { Game } from './Game.js'
 
 /**
@@ -71,12 +71,20 @@ export class TimeFence
             near: 0
         }
 
-        const material = new THREE.MeshBasicNodeMaterial()
-        material.outputNode = vec4(this.glow.color.mul(this.glow.intensity), 1)
+        // Soft-edged band instead of a hard 0.1 line: a hair-thin line shimmers and
+        // pops in and out of bloom as the camera moves, which reads as flicker
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
+        material.polygonOffset = true
+        material.polygonOffsetFactor = - 4
+        material.polygonOffsetUnits = - 4
+        const halfWidth = float(0.16)
+        const offset = positionLocal.xy.length().sub(this.radius).abs()
+        const alpha = float(1).sub(offset.div(halfWidth).smoothstep(0.15, 1))
+        material.outputNode = vec4(this.glow.color.mul(this.glow.intensity), alpha)
 
-        const line = new THREE.Mesh(new THREE.RingGeometry(this.radius - 0.05, this.radius + 0.05, 192, 1), material)
+        const line = new THREE.Mesh(new THREE.RingGeometry(this.radius - 0.16, this.radius + 0.16, 256, 1), material)
         line.rotation.x = - Math.PI * 0.5
-        line.position.set(this.center.x, this.floorY + 0.04, this.center.z)
+        line.position.set(this.center.x, this.floorY + 0.08, this.center.z)
         line.renderOrder = 2
         this.game.scene.add(line)
         this.ring = line
@@ -108,7 +116,8 @@ export class TimeFence
             this.glow.near += (targetNear - this.glow.near) * 0.12
             // Quiet by default (under the bloom threshold, so no halo); a soft glow only right at the edge
             const breath = 0.06 * Math.sin(performance.now() * 0.0025)
-            this.glow.intensity.value = 0.85 + breath + this.glow.near * 0.9
+            // Always under the bloom threshold (1), so the ring never blinks into bloom
+            this.glow.intensity.value = Math.min(0.95, 0.7 + breath + this.glow.near * 0.25)
 
             if(depth > 0)
             {
