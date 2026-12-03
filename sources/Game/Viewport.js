@@ -1,3 +1,4 @@
+import { isTimeOnly } from './utilities/timeLink.js'
 import { Events } from './Events.js'
 
 export class Viewport
@@ -22,7 +23,7 @@ export class Viewport
 
         this.pixelRatioPure = window.devicePixelRatio
         this.isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-        this.pixelRatioMax = this.isMobile ? 1.5 : 2
+        this.pixelRatioMax = isTimeOnly() ? (this.isMobile ? 1.25 : 1.5) : (this.isMobile ? 1.5 : 2)
         this.pixelRatio = Math.min(this.pixelRatioPure, this.pixelRatioMax)
     }
 

@@ -26,11 +26,11 @@
 
 /* Pane: solid white, no glass */
 .modals .book-time .container {
-    width: min(1040px, calc(100vw - 32px));
+    width: min(1120px, calc(100vw - 48px));
 }
 .modals .book-time .content {
     position: relative;
-    height: min(700px, calc(100dvh - 40px));
+    height: min(760px, calc(100dvh - 48px));
     padding: 0;
     color: var(--bt-ink);
     border-radius: 24px !important;
@@ -51,8 +51,8 @@
 
 .modals .book-time .content .bt-x {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 8px;
+    right: 8px;
     z-index: 5;
     width: 40px;
     height: 40px;
@@ -72,7 +72,7 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 
 /* Views */
 .bt-view { height: 100%; }
-.bt-view.is-book { display: grid; grid-template-columns: 360px minmax(0, 1fr); }
+.bt-view.is-book { display: grid; grid-template-columns: minmax(384px, 440px) minmax(0, 1fr); }
 .bt-view.is-done { display: none; }
 .book-time[data-state="done"] .bt-view.is-book { display: none; }
 .book-time[data-state="done"] .bt-view.is-done { display: flex; }
@@ -81,20 +81,20 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 .bt-side {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 16px;
-    padding: 22px 24px;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 32px;
     border-right: 2px solid var(--bt-line);
     overflow: hidden;
 }
-.bt-hello { display: flex; flex-direction: column; gap: 2px; }
-.bt-hero { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; min-height: 136px; }
+.bt-hello { display: flex; flex-direction: column; gap: 8px; }
+.bt-hero { position: relative; display: flex; flex: 1 1 auto; align-items: center; gap: 16px; min-height: 0; }
 .bt-mood {
     position: relative;
     flex: 1 1 auto;
-    padding: 10px 14px;
+    padding: 16px;
     border-radius: 16px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 900;
     line-height: 1.25;
     color: var(--bt-green-ink);
@@ -115,8 +115,8 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 136px;
-    height: 136px;
+    width: clamp(128px, 24vh, 192px);
+    height: clamp(128px, 24vh, 192px);
     padding: 0;
     border: none;
     background: none;
@@ -133,15 +133,15 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 @keyframes bt-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
 .bt-title {
     margin: 0;
-    font-size: 26px;
+    font-size: 32px;
     font-weight: 900;
     line-height: 1.1;
     letter-spacing: -0.01em;
     color: var(--bt-ink);
 }
-.bt-sub { margin: 4px 0 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--bt-soft); }
+.bt-sub { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--bt-soft); }
 .bt-label {
-    margin-bottom: 8px;
+    margin-bottom: 16px;
     font-size: 13px;
     font-weight: 900;
     letter-spacing: 0.08em;
@@ -149,15 +149,15 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
     color: var(--bt-faint);
 }
 .bt-optional { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--bt-card); letter-spacing: 0.04em; text-transform: lowercase; }
-.bt-note { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--bt-soft); }
+.bt-note { margin: 8px 0 0; font-size: 16px; font-weight: 700; color: var(--bt-soft); }
 
 /* Clocks */
-.bt-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .bt-clock {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 12px 14px;
+    gap: 8px;
+    padding: 16px;
     border-radius: 16px;
     background: var(--bt-card);
     border: 2px solid var(--bt-line);
@@ -177,10 +177,10 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 .bt-clock.is-sai .bt-clock-who { background: var(--bt-green); color: var(--bt-green-ink); }
 .book-time.is-sai-around .bt-clock.is-sai { border-color: var(--bt-green-d); }
 .bt-clock-time {
-    margin-top: 4px;
-    font-size: 26px;
+    margin-top: 0;
+    font-size: 32px;
     font-weight: 900;
-    line-height: 1.05;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--bt-ink);
@@ -190,7 +190,7 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
 /* Overlap bar */
 .bt-bar {
     position: relative;
-    height: 18px;
+    height: 16px;
     border-radius: 999px;
     background: var(--bt-card);
     box-shadow: inset 0 0 0 2px var(--bt-line);
@@ -216,7 +216,7 @@ html:not(.is-mode-touch) .modals .book-time .content .bt-x:hover { background: v
     box-shadow: 0 3px 0 var(--bt-blue-d);
     transition: left 0.6s var(--bt-pop);
 }
-.bt-ticks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; font-weight: 900; color: var(--bt-faint); }
+.bt-ticks { display: flex; justify-content: space-between; margin-top: 16px; font-size: 11px; font-weight: 900; color: var(--bt-faint); }
 
 /* Topic chips */
 .bt-topics { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -259,7 +259,7 @@ html:not(.is-mode-touch) .bt-chip:hover { background: var(--bt-card-hi); }
 html:not(.is-mode-touch) .bt-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Right: calendar */
-.bt-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 18px 18px 16px; gap: 14px; }
+.bt-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 32px 32px 24px; gap: 16px; }
 .bt-frame {
     position: relative;
     flex: 1 1 auto;
@@ -289,15 +289,15 @@ html:not(.is-mode-touch) .bt-link:hover { color: #fff; text-decoration: underlin
 .bt-frame.is-loaded .bt-frame-loading { opacity: 0; pointer-events: none; }
 .bt-hourglass { font-size: 44px; animation: bt-flip 1.6s var(--bt-pop) infinite; }
 @keyframes bt-flip { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
-.bt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 2px; }
+.bt-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .bt-foot .bt-link { margin: 0; }
 
 /* Chunky buttons */
 .bt-btn {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    height: 50px;
-    padding: 0 22px;
+    height: 56px;
+    padding: 0 24px;
     border-radius: 16px;
     border: 2px solid transparent;
     border-bottom-width: 5px;
@@ -362,19 +362,21 @@ html:not(.is-mode-touch) .bt-btn:hover { filter: brightness(1.06); }
         overflow-y: auto;
     }
     .bt-view.is-book { display: flex; flex-direction: column; height: auto; }
-    .bt-side { border-right: none; border-bottom: 2px solid var(--bt-line); overflow: visible; padding: 20px 18px; gap: 16px; }
+    .bt-side { border-right: none; border-bottom: 2px solid var(--bt-line); overflow: visible; padding: 24px 16px; gap: 16px; }
     .bt-hero { padding-right: 40px; }
-    .bt-main { padding: 14px; }
+    .bt-main { padding: 16px; }
     .bt-frame { flex: 0 0 auto; height: min(640px, calc(100dvh - 110px)); }
     .bt-foot { position: sticky; bottom: 0; padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--bt-bg); }
     .modals .book-time .content { padding-top: env(safe-area-inset-top); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .modals .book-time .content .bt-x { top: calc(8px + env(safe-area-inset-top)); right: 8px; width: 44px; height: 44px; }
     .bt-badge { width: 104px; height: 104px; animation: none; }
-    .bt-hero { min-height: 104px; }
+    .bt-hero { flex: none; min-height: 104px; }
+    .bt-mood { padding: 8px 16px; }
+    .bt-clock { padding: 16px; gap: 8px; }
     .bt-side { justify-content: flex-start; }
     .bt-mood { font-size: 14px; }
-    .bt-title { font-size: 23px; }
-    .bt-clock-time { font-size: 22px; }
+    .bt-title { font-size: 24px; }
+    .bt-clock-time { font-size: 24px; }
     .bt-chip { padding: 8px 11px; font-size: 13px; }
     .bt-btn { height: 52px; }
     .bt-view.is-done { min-height: 100dvh; }
