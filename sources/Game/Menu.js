@@ -1,3 +1,4 @@
+import { isTimeOnly } from './utilities/timeLink.js'
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
@@ -170,6 +171,10 @@ export class Menu
 
     open(name = null)
     {
+        // Slim booking site: no menu
+        if(isTimeOnly())
+            return
+
         let _name = name
 
         if(_name === null)

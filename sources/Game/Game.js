@@ -48,6 +48,9 @@ import { PreRenderer } from './PreRenderer.js'
 import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
+import { BookTime } from './BookTime.js'
+import { isTimeLink, isTimeOnly } from './utilities/timeLink.js'
+import { TimeFence } from './TimeFence.js'
 
 export class Game
 {
@@ -76,6 +79,8 @@ export class Game
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
         document.documentElement.classList.add('is-started')
+        if(isTimeOnly())
+            document.documentElement.classList.add('is-time-only')
 
         // First batch for intro
         this.scene = new THREE.Scene()
@@ -110,7 +115,7 @@ export class Game
 
         ])
         this.options = new Options()
-        this.respawns = new Respawns(import.meta.env.VITE_PLAYER_SPAWN || 'landing')
+        this.respawns = new Respawns(isTimeLink() ? 'timeMachine' : (import.meta.env.VITE_PLAYER_SPAWN || 'landing'))
         this.view = new View()
         this.rendering.setPostprocessing()
         this.rendering.start()
@@ -170,8 +175,6 @@ export class Game
                 [ 'jukeboxMusicNotes',                     `jukebox/jukeboxMusicNotes.${compressedTextureExtension}${cb}`,                       compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false } ],
                 [ 'achievementsGlyphsTexture',             `achievements/glyphs.${compressedTextureExtension}${cb}`,                             compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.wrapS = THREE.RepeatWrapping; } ],
                 ...careerData.map(line => [ `${line.texture}Texture`, `career/${line.texture}.png${cb}`, 'texture', (resource) => { resource.flipY = false; resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.wrapS = THREE.ClampToEdgeWrapping; resource.wrapT = THREE.ClampToEdgeWrapping; } ]),
-                [ 'timeMachineScreenMGSTexture',           `timeMachine/timeMachineScreenMGS.${compressedTextureExtension}${cb}`,                compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.wrapS = THREE.ClampToEdgeWrapping; resource.wrapT = THREE.ClampToEdgeWrapping; resource.colorSpace = THREE.SRGBColorSpace; } ],
-                [ 'timeMachineScreenFolioTexture',         `timeMachine/timeMachineScreenFolio.${compressedTextureExtension}${cb}`,              compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.wrapS = THREE.ClampToEdgeWrapping; resource.wrapT = THREE.ClampToEdgeWrapping; resource.colorSpace = THREE.SRGBColorSpace; } ],
             ],
             (toLoad, total) =>
             {
@@ -195,9 +198,13 @@ export class Game
         this.achievements = new Achievements()
         this.tornado = new Tornado()
         this.map = new Map()
-        this.title = new Title()
+        this.bookTime = new BookTime()
+        if(!isTimeOnly())
+            this.title = new Title()
         // this.monitoring = new Monitoring()
         this.world.step(1)
+        if(isTimeOnly())
+            this.timeFence = new TimeFence()
         this.overlay = new Overlay()
 
         // Pre-render if quality high

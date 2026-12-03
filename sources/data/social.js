@@ -6,5 +6,5 @@ export default [
     { name: 'GitHub', url: 'https://github.com/saitec', align: 'right' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/5aitec/', align: 'left' },
     { name: 'Website', url: 'https://5aitec.com', align: 'left' },
-    { name: 'Book a call', url: 'https://cal.com/5aitec/30min', align: 'left' },
+    { name: 'Book time', modal: 'book-time', align: 'left' },
 ]

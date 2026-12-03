@@ -1,3 +1,4 @@
+import { isTimeOnly } from './utilities/timeLink.js'
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 import { uniform, color, float, Fn, vec4, positionWorld, vec3, mix, max, If, frontFacing } from 'three/tsl'
@@ -20,7 +21,7 @@ export class Lighting
         this.colorUniform = uniform(color('#ffffff'))
         this.intensityUniform = uniform(1)
         this.count = 1
-        this.mapSize = this.game.quality.level === 0 ? 2048 : 512
+        this.mapSize = this.game.quality.level === 0 ? 2048 : (isTimeOnly() && !this.game.viewport.isMobile ? 1024 : 512)
         this.shadowAmplitude = this.game.view.optimalArea.radius
         this.depth = this.game.view.optimalArea.radius * 2
         this.shadowBias = -0.001

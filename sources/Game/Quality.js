@@ -1,3 +1,4 @@
+import { isTimeOnly } from './utilities/timeLink.js'
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 
@@ -10,7 +11,8 @@ export class Quality
         this.events = new Events()
 
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-        this.level = isMobile ? 1 : 0 // 0 = highest quality
+        // 0 = highest quality. The slim booking site always runs light: it's one small ring, so it should never drop a frame
+        this.level = isMobile || isTimeOnly() ? 1 : 0
         document.documentElement.classList.toggle('is-quality-low', this.level === 1)
 
         // Debug

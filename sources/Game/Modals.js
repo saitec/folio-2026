@@ -1,3 +1,4 @@
+import { isTimeOnly } from './utilities/timeLink.js'
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 import { Tabs } from './Tabs.js'
@@ -113,6 +114,10 @@ export class Modals
 
     open(name)
     {
+        // Slim booking site: only the booking pane opens
+        if(isTimeOnly() && name !== 'book-time')
+            return
+
         const item = this.items.get(name)
 
         if(!item)

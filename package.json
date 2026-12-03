@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "compress": "node scripts/compress.js static/",
     "cards": "node scripts/saitec-cards.mjs",
-    "deploy": "bash scripts/deploy.sh"
+    "deploy": "bash scripts/deploy.sh",
+    "build:time": "bash scripts/build-time.sh"
   },
   "author": "",
   "license": "ISC",

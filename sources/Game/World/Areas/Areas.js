@@ -1,3 +1,4 @@
+import { isTimeOnly } from '../../utilities/timeLink.js'
 import { Game } from '../../Game.js'
 import { AltarArea } from './AltarArea.js'
 import { CookieArea } from './CookieArea.js'
@@ -36,8 +37,16 @@ export class Areas
             [ 'timeMachine', TimeMachineArea ],
         ]
 
-        const model = [...this.game.resources.areasModel.scene.children]
-        
+        let model = [...this.game.resources.areasModel.scene.children]
+
+        // Slim booking site: only build the zones you can see from the ring around the clock
+        if(isTimeOnly())
+        {
+            const time = model.find(child => child.name.startsWith('timeMachine'))
+            if(time)
+                model = model.filter(child => child === time || child.position.distanceTo(time.position) < 38)
+        }
+
         for(const child of model)
         {
             for(const [ name, AreaClass ] of list)
