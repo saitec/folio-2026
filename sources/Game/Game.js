@@ -49,7 +49,8 @@ import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
 import { BookTime } from './BookTime.js'
-import { isTimeLink } from './utilities/timeLink.js'
+import { isTimeLink, isTimeOnly } from './utilities/timeLink.js'
+import { TimeFence } from './TimeFence.js'
 
 export class Game
 {
@@ -78,6 +79,8 @@ export class Game
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
         document.documentElement.classList.add('is-started')
+        if(isTimeOnly())
+            document.documentElement.classList.add('is-time-only')
 
         // First batch for intro
         this.scene = new THREE.Scene()
@@ -199,6 +202,8 @@ export class Game
         this.title = new Title()
         // this.monitoring = new Monitoring()
         this.world.step(1)
+        if(isTimeOnly())
+            this.timeFence = new TimeFence()
         this.overlay = new Overlay()
 
         // Pre-render if quality high
