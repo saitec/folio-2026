@@ -253,7 +253,3 @@ The game's clock only ticks when the recorder says so. So every clip plays smoot
 ```
 
 Ideas, bugs, weird requests? [Open an issue](https://github.com/saitec/folio-2026/issues). Or just [say hi](https://x.com/5aitec).
-
----
-
-<sub>Forked and remixed from <a href="https://github.com/brunosimon/folio-2025">Bruno Simon's folio 2025</a>, MIT licensed. Thank you, Bruno.</sub>

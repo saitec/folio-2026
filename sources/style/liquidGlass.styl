@@ -1,0 +1,328 @@
+/**
+ * Liquid glass
+ * One override layer, loaded last. Frosted, refractive, rounded, squishy.
+ * Turn it off by removing its import in index.styl.
+ */
+@css {
+
+:root {
+    --glass-fill: rgba(40, 24, 60, 0.22);
+    --glass-fill-strong: rgba(255, 255, 255, 0.14);
+    --glass-tint: rgba(30, 16, 46, 0.48);
+    --glass-blur: blur(28px) saturate(190%) brightness(1.05);
+    --glass-edge: rgba(255, 255, 255, 0.22);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+        inset 0 18px 40px -22px rgba(255, 255, 255, 0.35),
+        0 24px 60px -12px rgba(10, 4, 20, 0.55),
+        0 2px 6px rgba(10, 4, 20, 0.25);
+    --glass-radius: 32px;
+    --glass-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Shared glass surface */
+.menu .inner,
+.modals .content,
+.notifications .notification,
+.map,
+.tooltip,
+.menu-trigger .button-inner,
+.map-trigger .button-inner,
+.menu .navigation,
+.menu .close .button-inner,
+.map .close .button-inner {
+    background: linear-gradient(155deg, var(--glass-fill-strong), var(--glass-fill) 40%, var(--glass-tint)) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    border: none !important;
+}
+
+/* Kill the old hand-drawn rectangle outlines */
+.menu .previews::after,
+.menu .navigation .item .button-inner::after,
+.menu .close .button-inner::after,
+.menu-trigger .button-inner::after,
+.map-trigger .button-inner::after,
+.map .close .button-inner::after {
+    display: none !important;
+}
+
+/* Specular sheen that slides across glass slabs */
+.menu .inner::before,
+.modals .content::before,
+.map::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    background:
+        radial-gradient(120% 60% at 10% -10%, rgba(255, 255, 255, 0.28), transparent 55%),
+        radial-gradient(80% 50% at 110% 110%, rgba(190, 140, 255, 0.18), transparent 60%);
+    mix-blend-mode: screen;
+}
+.menu .inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.10) 45%, transparent 60%);
+    background-size: 250% 100%;
+    animation: glass-sheen 9s ease-in-out infinite;
+}
+@keyframes glass-sheen {
+    0%, 100% { background-position: 120% 0; }
+    50% { background-position: -20% 0; }
+}
+
+/**
+ * Menu
+ */
+.menu .inner {
+    border-radius: var(--glass-radius);
+    height: min(600px, calc(100% - 170px));
+    margin-top: 50px;
+    transform: scale(0.96) translateY(10px);
+    transition: transform 0.6s var(--glass-spring);
+}
+.menu.is-visible .inner {
+    transform: none;
+}
+.menu .container {
+    border-radius: inherit;
+    overflow: hidden;
+    padding: 12px;
+    gap: 12px;
+}
+.menu .previews,
+.menu .contents,
+.menu .contents .content {
+    background: transparent !important;
+}
+.menu .previews {
+    border-radius: calc(var(--glass-radius) - 12px);
+    overflow: hidden;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+.menu .previews .preview {
+    transform: scale(1.06);
+    transition: opacity 0.3s 0.3s, transform 0.9s var(--glass-spring);
+}
+.menu .previews .preview.is-visible {
+    transform: scale(1);
+    transition: opacity 0.3s, transform 0.9s var(--glass-spring);
+}
+.menu .contents {
+    border-radius: calc(var(--glass-radius) - 12px);
+}
+
+@media only screen and (orientation: portrait) {
+    .menu .inner {
+        height: max(70vh, calc(100% - 100px));
+        margin-top: 60px;
+        top: 0;
+    }
+}
+
+/* Floating glass tab bar */
+.menu .navigation {
+    bottom: calc(100% + 12px);
+    padding: 5px;
+    gap: 4px;
+    border-radius: 999px;
+}
+.menu .navigation .item {
+    width: 46px;
+    height: 46px;
+}
+.menu .navigation .item .button-inner {
+    height: 100%;
+    border-radius: 999px;
+    background: transparent;
+    transition: transform 0.45s var(--glass-spring), background 0.25s;
+}
+.menu .navigation .item .button-inner .icon-container {
+    inset: 0;
+    opacity: 0.6;
+}
+.menu .navigation .item.is-active .button-inner {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.10));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -6px 12px -6px rgba(255, 255, 255, 0.25),
+        0 6px 16px -6px rgba(0, 0, 0, 0.5);
+}
+html:not(.is-mode-touch) .menu .navigation .item:hover .button-inner {
+    transform: scale(1.12);
+    background: rgba(255, 255, 255, 0.12);
+}
+html:not(.is-mode-touch) .menu .navigation .item.is-active:hover .button-inner {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12));
+}
+
+/* Close: red-tinted glass bubble */
+.menu .close {
+    bottom: calc(100% + 12px);
+    right: 0;
+    width: 56px;
+    height: 56px;
+}
+.menu .close .button-inner,
+.map .close .button-inner {
+    height: 100% !important;
+    border-radius: 999px;
+    background: linear-gradient(155deg, rgba(255, 120, 140, 0.45), rgba(200, 20, 50, 0.30) 55%, rgba(70, 18, 59, 0.35)) !important;
+    transition: transform 0.45s var(--glass-spring);
+}
+.menu .close .button-inner .icon-container,
+.map .close .button-inner .icon-container {
+    inset: 0;
+}
+html:not(.is-mode-touch) .menu .close:hover .button-inner,
+html:not(.is-mode-touch) .map .close:hover .button-inner {
+    transform: scale(1.1) rotate(90deg);
+}
+
+/**
+ * Corner triggers (menu + map)
+ */
+.menu-trigger,
+.map-trigger {
+    right: 16px;
+    width: 48px;
+    height: 48px;
+}
+.map-trigger {
+    top: 76px;
+}
+.menu-trigger .button-inner,
+.map-trigger .button-inner {
+    width: 100%;
+    border-radius: 18px;
+    transition: transform 0.45s var(--glass-spring);
+}
+html:not(.is-mode-touch) .menu-trigger:hover .button-inner,
+html:not(.is-mode-touch) .map-trigger:hover .button-inner {
+    transform: scale(1.1);
+}
+.menu-trigger .button-inner .icon-container,
+.map-trigger .button-inner .icon-container {
+    left: 0;
+}
+html.input-filter-menu .menu-trigger .button-inner,
+html.input-filter-modal .menu-trigger .button-inner,
+html.input-filter-intro .menu-trigger .button-inner,
+html.input-filter-cinematic .menu-trigger .button-inner,
+html.input-filter-menu .map-trigger .button-inner,
+html.input-filter-modal .map-trigger .button-inner,
+html.input-filter-intro .map-trigger .button-inner,
+html.input-filter-cinematic .map-trigger .button-inner {
+    transform: translateX(calc(100% + 24px));
+}
+
+/**
+ * Buttons: glass pills that squish
+ */
+.button {
+    border-radius: 999px;
+    border: none !important;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 8px 20px -10px rgba(0, 0, 0, 0.6);
+    color: rgba(255, 255, 255, 0.92);
+    transition: transform 0.4s var(--glass-spring), background 0.2s, box-shadow 0.2s;
+}
+.button.is-disabled {
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.button.is-success {
+    background: linear-gradient(160deg, rgba(213, 255, 149, 0.30), rgba(213, 255, 149, 0.08));
+}
+.button.is-danger {
+    background: linear-gradient(160deg, rgba(255, 135, 162, 0.30), rgba(255, 135, 162, 0.08));
+}
+html:not(.is-mode-touch) .button:not(.is-disabled):hover {
+    border: none !important;
+    transform: scale(1.04);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+}
+.button:not(.is-disabled):active {
+    transform: scale(0.96);
+}
+
+/* Inputs */
+.input-group > * {
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+.input-group > :first-child {
+    border-radius: 999px 0 0 999px;
+}
+.input-group .submit {
+    border-radius: 0 999px 999px 0;
+}
+
+/* Tabs inside panels */
+.tabs .tabs-navigation {
+    padding: 5px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.tabs .tabs-navigation .tab .active-background {
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.05));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/**
+ * Modals, notifications, map, tooltips
+ */
+.modals .content {
+    border-radius: var(--glass-radius);
+    overflow: hidden;
+}
+.modals .preview {
+    border-radius: var(--glass-radius) var(--glass-radius) 0 0;
+    overflow: hidden;
+}
+.notifications .notification {
+    border-radius: 22px;
+}
+.map {
+    border-radius: var(--glass-radius);
+}
+.map .map-container {
+    border-radius: calc(var(--glass-radius) - 8px);
+    overflow: hidden;
+}
+.tooltip {
+    border-radius: 16px;
+}
+
+/* No backdrop-filter? Fall back to a solid smoked glass */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .menu .inner,
+    .modals .content,
+    .notifications .notification,
+    .map,
+    .tooltip,
+    .menu .navigation,
+    .menu-trigger .button-inner,
+    .map-trigger .button-inner {
+        background: rgba(37, 31, 43, 0.92) !important;
+    }
+}
+
+}
