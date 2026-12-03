@@ -14,7 +14,7 @@ export function edgeGlow(input, time, { strength = 0.2 } = {})
     const uvCentered = viewportUV.sub(0.5)
 
     // Distance to the screen's rounded edge (a rounded-rectangle SDF), in screen-height units
-    const radius = float(0.06)
+    const radius = float(0.0)
     const p = vec2(uvCentered.x.mul(aspect), uvCentered.y).abs()
     const q = p.sub(vec2(aspect.mul(0.5), 0.5)).add(radius)
     const outside = max(q, vec2(0)).length().add(min(max(q.x, q.y), 0)).sub(radius)
@@ -37,8 +37,8 @@ export function edgeGlow(input, time, { strength = 0.2 } = {})
     const color = mix(from, to, f)
 
     // One wide blurred haze plus a faint crisp line right at the edge
-    const haze = exp(edge.div(0.028).negate()).mul(0.6)
-    const line = exp(edge.div(0.004).negate()).mul(0.2)
+    const haze = exp(edge.div(0.012).negate()).mul(0.7)
+    const line = exp(edge.div(0.0025).negate()).mul(0.3)
     const light = haze.add(line)
 
     // Screen blend, safe on HDR input: above 1 it simply adds nothing
