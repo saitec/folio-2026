@@ -27,7 +27,7 @@
             addEventListener('unhandledrejection', function(e){ if(/dynamically imported module|Importing a module script failed/i.test(String(e.reason && e.reason.message))) heal() })
         })()
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Saitec's folio</title>
 
     <meta name="description" content="My folio is a world you drive through.">
@@ -68,11 +68,11 @@
     <link rel="preload" href="./behindTheScene/stars.ktx?cb=1" as="fetch" crossorigin>
     <link rel="preload" href="./intro/sound.ktx?cb=1" as="fetch" crossorigin>
     <link rel="preload" href="./palette.ktx?cb=1" as="fetch" crossorigin>
-  <script type="module" crossorigin src="./assets/index-DOfxjaV3.js"></script>
+  <script type="module" crossorigin src="./assets/index-DVqWifEV.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-BpsKHFLs.js">
-  <link rel="modulepreload" crossorigin href="./assets/three-DqJU1qrQ.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-rdjg2Ve6.css">
+  <link rel="modulepreload" crossorigin href="./assets/three-BVR-ijRN.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-DX4hxots.css">
 </head>
 <body>
     <!-- Preloader: black, one plus flickers on, the floor wakes up and drifts with you. Shows real progress. Hidden once the 3D world draws. -->
@@ -170,6 +170,8 @@
         </div>
 
         <!-- Menu trigger -->
+        <button class="js-bt-cta bt-cta" type="button">📅 book time</button>
+
         <button class="js-menu-trigger menu-trigger">
             <div class="button-inner">
                 <div class="icon-container">
@@ -762,6 +764,78 @@
 
                         </div>
                     
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book time: one pane -->
+            <div class="js-modal modal book-time" data-name="book-time" data-state="book" role="dialog" aria-label="Book time with Sai">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close bt-x" aria-label="Close">✕</button>
+
+                        <!-- Book -->
+                        <div class="bt-view is-book">
+                            <div class="bt-side">
+                                <div class="bt-hero">
+                                    <button class="js-bt-badge bt-badge" type="button" aria-label="Sai's face. Tap me."><img src="time/stickers/expr-3.webp" alt="" draggable="false"></button>
+                                    <span class="js-bt-mood bt-mood">tap my face</span>
+                                </div>
+                                <div class="bt-hello">
+                                    <h2 class="bt-title">Book time with Sai</h2>
+                                    <p class="bt-sub">Pick a slot. I'll show up. Probably in these glasses.</p>
+                                </div>
+
+                                <div class="bt-clocks">
+                                    <div class="bt-clock is-you">
+                                        <span class="bt-clock-who">you</span>
+                                        <span class="js-bt-you bt-clock-time">--:--</span>
+                                        <span class="js-bt-you-zone bt-clock-where"></span>
+                                    </div>
+                                    <div class="bt-clock is-sai">
+                                        <span class="bt-clock-who">sai</span>
+                                        <span class="js-bt-sai bt-clock-time">--:--</span>
+                                        <span class="js-bt-sai-state bt-clock-where"></span>
+                                    </div>
+                                </div>
+
+                                <div class="bt-overlap">
+                                    <div class="bt-label">when i'm around, in your time</div>
+                                    <div class="js-bt-bar bt-bar">
+                                        <span class="js-bt-seg bt-seg"></span>
+                                        <span class="js-bt-seg bt-seg"></span>
+                                        <span class="js-bt-now bt-now"></span>
+                                    </div>
+                                    <div class="bt-ticks"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>
+                                    <p class="js-bt-window bt-note"></p>
+                                </div>
+
+                            </div>
+
+                            <div class="bt-main">
+                                <div class="js-bt-frame bt-frame">
+                                    <div class="bt-frame-loading"><span class="bt-hourglass">⏳</span>warming up my calendar</div>
+                                    <iframe class="js-bt-iframe" title="Sai's open slots" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                </div>
+                                <div class="bt-foot">
+                                    <a class="js-bt-external bt-link" target="_blank" rel="noopener">open in a new tab ↗</a>
+                                    <button class="js-bt-booked bt-btn is-green">i booked it ✓</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Done -->
+                        <div class="bt-view is-done" aria-hidden="true">
+                            <div class="bt-done-mark"><img src="time/stickers/lime-cat.webp" alt="" draggable="false"><span class="bt-done-check">✓</span></div>
+                            <h2 class="bt-title">See you soon!</h2>
+                            <p class="js-bt-summary bt-sub"></p>
+                            <p class="bt-note">Need to move it? The invite has a reschedule link.</p>
+                            <p class="bt-ps">p.s. bring one weird idea.</p>
+                            <div class="bt-done-actions">
+                                <button class="js-bt-again bt-btn is-white">← back to the calendar</button>
+                                <button class="js-bt-drive bt-btn is-green">keep driving 🚗</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
