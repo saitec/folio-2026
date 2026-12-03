@@ -3,8 +3,8 @@
 set -e
 [ -f .env ] || cp .env.example .env
 npm run build
+bash scripts/slim-dist.sh
 cd dist
-find . -name "*.wav" -delete
 touch .nojekyll
 cp ../license.md LICENSE.md
 git init -q -b gh-pages

@@ -19,13 +19,28 @@ export default {
     {
         outDir: '../dist', // Output in the dist/ folder
         emptyOutDir: true, // Empty the folder first
-        sourcemap: false // Add sourcemap
+        sourcemap: false, // Add sourcemap
+        rolldownOptions:
+        {
+            output:
+            {
+                // Vendor chunks rarely change, so returning visitors keep them cached between deploys
+                codeSplitting:
+                {
+                    groups:
+                    [
+                        { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+                        { name: 'vendor', test: /node_modules[\\/](gsap|howler|camera-controls|msgpack-lite|buffer|base64-js|ieee754|seedrandom|uuid|normalize-wheel|emoji-regex|int64-buffer|event-lite|isarray)[\\/]/ }
+                    ]
+                }
+            }
+        }
     },
     plugins:
     [
         wasm(),
         restart({ restart: [ '../static/**', ] }), // Restart server on static file change
-        nodePolyfills(),
+        nodePolyfills({ include: [ 'buffer' ], globals: { Buffer: true, global: true, process: false } }), // msgpack-lite only needs Buffer; the full set dragged in ~1 MB of crypto code
         // basicSsl()
     ]
 }

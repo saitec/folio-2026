@@ -11,6 +11,7 @@ export class Quality
 
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         this.level = isMobile ? 1 : 0 // 0 = highest quality
+        document.documentElement.classList.toggle('is-quality-low', this.level === 1)
 
         // Debug
         if(this.game.debug.active)
@@ -44,6 +45,7 @@ export class Quality
             return
             
         this.level = level
+        document.documentElement.classList.toggle('is-quality-low', this.level === 1)
         this.events.trigger('change', [ this.level ])
     }
 }

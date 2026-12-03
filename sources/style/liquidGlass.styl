@@ -65,20 +65,38 @@
         radial-gradient(80% 50% at 110% 110%, rgba(190, 140, 255, 0.18), transparent 60%);
     mix-blend-mode: screen;
 }
-.menu .inner::after {
+/* Sheen: a band that slides with transform only, so the GPU moves it without repainting */
+.menu .container::after {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 60%;
     pointer-events: none;
     z-index: 2;
-    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.10) 45%, transparent 60%);
-    background-size: 250% 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.10), transparent);
     animation: glass-sheen 9s ease-in-out infinite;
+    will-change: transform;
 }
 @keyframes glass-sheen {
-    0%, 100% { background-position: 120% 0; }
-    50% { background-position: -20% 0; }
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(270%); }
+}
+.menu:not(.is-visible) .container::after {
+    animation: none;
+}
+
+/* Phones and low quality: half the blur radius, no sheen, so the 3D world keeps its frame rate */
+html.is-quality-low {
+    --glass-blur: blur(14px) saturate(160%);
+}
+html.is-quality-low .menu .container::after {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .menu .container::after { display: none; }
+    .menu .inner, .menu .previews .preview { transition: none !important; transform: none !important; }
 }
 
 /**

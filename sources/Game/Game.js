@@ -70,6 +70,9 @@ export class Game
 
     async init()
     {
+        // Start the physics engine download right away (1.5 MB wasm), in parallel with everything else
+        const rapierPromise = import('@dimforge/rapier3d')
+
         // Setup
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
@@ -133,8 +136,6 @@ export class Game
             setTimeout(() => this.audio.loadDeferred(), 2000)
         })
 
-        // Load and init RAPIER
-        const rapierPromise = import('@dimforge/rapier3d')
 
         // Load rest of resources
         const resourcesPromise = this.resourcesLoader.load(
