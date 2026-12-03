@@ -3,8 +3,6 @@ import { pass, mrt, output, emissive, renderOutput, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { Game } from './Game.js'
 import { cheapDOF } from './Passes/cheapDOF.js'
-import { edgeGlow } from './Passes/edgeGlow.js'
-import { isTimeOnly } from './utilities/timeLink.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class Rendering
@@ -98,16 +96,6 @@ export class Rendering
             else if(level === 1)
             {
                 this.postProcessing.outputNode = scenePassColor.add(this.bloomPass)
-            }
-
-            // Slim booking site: a living glow around the edge of the screen
-            if(isTimeOnly())
-            {
-                if(!this.edgeGlow)
-                    this.edgeGlow = edgeGlow(this.postProcessing.outputNode, this.game.ticker.elapsedScaledUniform)
-                else
-                    this.edgeGlow = edgeGlow(this.postProcessing.outputNode, this.game.ticker.elapsedScaledUniform, { strength: this.edgeGlow.strength.value })
-                this.postProcessing.outputNode = this.edgeGlow.node
             }
 
             this.postProcessing.needsUpdate = true
