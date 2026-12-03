@@ -1,6 +1,7 @@
 import timeData from '../data/time.js'
 import { Game } from './Game.js'
 import { isTimeLink, isTimeOnly } from './utilities/timeLink.js'
+import { StickerEggs } from './StickerEggs.js'
 
 /**
  * Book time with Sai
@@ -26,6 +27,7 @@ export class BookTime
         this.setCalendar()
         this.setDone()
         this.setCta()
+        this.eggs = new StickerEggs(this)
         this.setModalEvents()
         this.setDeepLink()
     }
@@ -106,6 +108,8 @@ export class BookTime
             const isEarly = saiHour >= 6 && saiHour < timeData.openFrom
             this.clocks.saiState.textContent = isAround ? '🟢 around now' : isEarly ? '☕ early morning' : '😴 probably asleep'
             this.element.classList.toggle('is-sai-around', isAround)
+            if(this.eggs)
+                this.eggs.setMood(isAround ? 'around' : isEarly ? 'early' : 'asleep')
 
             // Sai's open hours on the visitor's 24 hours, split when they wrap past midnight
             const from = ((timeData.openFrom + delta) % 24 + 24) % 24
@@ -259,6 +263,9 @@ export class BookTime
                 setTimeout(() => this.game.world.confetti.pop(position.clone().setX(position.x + 1.5)), 180)
                 setTimeout(() => this.game.world.confetti.pop(position.clone().setZ(position.z - 1.5)), 360)
             }
+
+            if(this.eggs)
+                setTimeout(() => this.eggs.rain(16), 350)
 
             if(this.done.sound)
                 this.done.sound.play()

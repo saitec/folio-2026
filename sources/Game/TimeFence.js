@@ -111,6 +111,9 @@ export class TimeFence
             const position = this.game.player.position
             const distance = Math.hypot(position.x - this.center.x, position.z - this.center.z)
 
+            if(distance > this.radius - 1.6 && this.game.bookTime && this.game.bookTime.eggs)
+                this.game.bookTime.eggs.bump()
+
             if(cooldown === 0 && (distance > this.radius + 4 || position.y < this.floorY - 6))
             {
                 cooldown = 180
