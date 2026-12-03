@@ -45,7 +45,7 @@ export class Title
 
                 if((i - offsetRounded) % this.objectInterval === 0)
                 {
-                    line.push({ character: '🌳', size: 4, position: i })
+                    line.push({ character: '🐑', size: 4, position: i })
                 }
             }
 

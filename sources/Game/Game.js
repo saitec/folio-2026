@@ -97,8 +97,8 @@ export class Game
 
         const compressed = !!import.meta.env.VITE_COMPRESSED
         const compressedModelSuffix = compressed ? '-compressed' : ''
-        const compressedTextureFormat = compressed ? 'textureKtx' : 'texture'
-        const compressedTextureExtension = compressed ? 'ktx' : 'png'
+        const compressedTextureFormat = 'texture' // PNG everywhere: the artifact host serves PNG, not KTX
+        const compressedTextureExtension = 'png'
 
         const cb = '?cb=1'
         this.resources = await this.resourcesLoader.load([

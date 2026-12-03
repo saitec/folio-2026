@@ -19,7 +19,7 @@ export default
     [
         'projects',
         'But can you fix the wifi?',
-        'Check every project in the <strong>projects</strong> area.',
+        'Check every service on the <strong>boards</strong>.',
         projectsData.length,
         true // Unique
     ],

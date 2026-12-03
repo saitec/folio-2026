@@ -1,95 +1,76 @@
-// `cards` feed scripts/saitec-cards.mjs, which paints the What / How / Why images.
+// Herdunherd's services. `cards` feed scripts/saitec-cards.mjs, which paints the What / How / Why images.
 const project = (slug, data) => ({ ...data, slug, distinctions: [], images: [ `${slug}-1.png`, `${slug}-2.png`, `${slug}-3.png` ] })
+const call = 'https://cal.com/5aitec/30min'
 
 export default [
-    project('shopos', {
-        title: 'ShopOS', titleSmall: [ 'ShopOS' ], url: 'https://shopos.ai',
-        attributes: { role: [ 'Co-founder', '& CEO' ], at: [ 'Bangalore · Chennai', 'Dubai · US' ] },
-        color: '#ff5b2e', emoji: [ '🏬', '🎨', '🤖' ],
+    project('identity', {
+        title: 'Identity', titleSmall: [ 'Identity' ], url: call,
+        attributes: { role: 'Service', at: [ 'From the', 'sketchbook' ] },
+        color: '#ff5b4a', emoji: [ '✏️', '🎨', '🧢' ],
         cards: {
-            what: 'An AI roll-up for creative studios.',
-            how: [ 'Feed', 'Sloosh', 'Deploy', 'Brand Memory' ],
-            why: 'Pixels got cheap. Knowing which pixel is right did not.'
+            what: 'Brands that look drawn by a person.',
+            how: [ 'A long walk', 'A rough sketch', 'One brave mark' ],
+            why: 'Templates make everyone look the same.'
         }
     }),
-    project('sloosh', {
-        title: 'Sloosh', titleSmall: [ 'Sloosh' ], url: 'https://sloosh.ai',
-        attributes: { role: 'Product', at: 'ShopOS' },
-        color: '#ffd21f', emoji: [ '🐤', '🎬', '✨' ],
+    project('campaigns', {
+        title: 'Campaigns', titleSmall: [ 'Campaigns' ], url: call,
+        attributes: { role: 'Service', at: [ 'From a', 'road trip' ] },
+        color: '#ffc531', emoji: [ '🛣️', '📣', '🍔' ],
         cards: {
-            what: 'A creative harness that creatives trust.',
-            how: [ 'A process that works', 'becomes a space', 'you or your agent run it again' ],
-            why: 'Brands are RLHF environments all by themselves.'
+            what: 'Campaigns people retell at dinner.',
+            how: [ 'Find the real problem', 'Go outside', 'Make it loud' ],
+            why: 'The feed forgets. People remember.'
         }
     }),
-    project('seeit', {
-        title: 'SeeIt AI', titleSmall: [ 'SeeIt', 'AI' ], url: 'https://seeit.ai',
-        attributes: { role: [ 'Open-source', 'contributor' ] },
-        color: '#5aa7ff', emoji: [ '👓', '👁️', '🗣️' ],
+    project('strategy', {
+        title: 'Strategy', titleSmall: [ 'Strategy' ], url: call,
+        attributes: { role: 'Service', at: [ 'From the', 'real problem' ] },
+        color: '#5b8cff', emoji: [ '🧭', '🔦', '🗺️' ],
         cards: {
-            what: 'Any glasses. Any AI. An open lab for computers you wear.',
-            how: [ 'Expert records once', 'AI writes the steps', 'Every worker sees them live' ],
-            why: 'Assistants got smart. They are still blind.'
+            what: 'We fix the thing, not the deck.',
+            how: [ 'Listen', 'Find the problem', 'Say it in one line' ],
+            why: 'A sharp line beats a thick deck.'
         }
     }),
-    project('scapic', {
-        title: 'Scapic', titleSmall: [ 'Scapic' ], url: 'https://5aitec.com',
-        attributes: { role: [ 'Co-founder', '& CEO' ], with: [ 'Axilor · Speciale', 'Newfort Capital' ] },
-        color: '#9b6bff', emoji: [ '🧊', '🖱️', '🔗' ],
+    project('art-direction', {
+        title: 'Art Direction', titleSmall: [ 'Art', 'Direction' ], url: call,
+        attributes: { role: 'Service', at: [ 'From the', 'record store' ] },
+        color: '#ff7ac3', emoji: [ '💿', '🖼️', '🎟️' ],
         cards: {
-            what: 'A no-code engine for AR and VR, built from India.',
-            how: [ 'Drag, drop, publish', 'Get a link', 'AR or VR on any device' ],
-            why: 'Flipkart acquired Scapic in November 2020.'
+            what: 'Taste, borrowed from odd places.',
+            how: [ 'Dig the crates', 'Steal like a fan', 'Make it yours' ],
+            why: 'Everyone pulls the same refs. We don\'t.'
         }
     }),
-    project('flipkart-camera', {
-        title: 'Flipkart Camera', titleSmall: [ 'Flipkart', 'Camera' ], url: 'https://www.flipkart.com',
-        attributes: { role: [ 'Head of', 'Product' ], at: 'Flipkart' },
-        color: '#2f7bff', emoji: [ '📱', '🛋️', '🛒' ],
+    project('film', {
+        title: 'Film & Motion', titleSmall: [ 'Film &', 'Motion' ], url: call,
+        attributes: { role: 'Service', at: [ 'From the', '2am diner' ] },
+        color: '#7fd1ff', emoji: [ '🎬', '🌙', '☕' ],
         cards: {
-            what: 'The camera is the next storefront.',
-            how: [ 'Phone camera', 'True-to-scale 3D', 'Your room', 'Add to cart' ],
-            why: 'People want to see it in their room first. AR for 400M+ shoppers.'
+            what: 'Films made at odd hours.',
+            how: [ 'Write it', 'Shoot it real', 'Cut it tight' ],
+            why: 'Real footage still wins.'
         }
     }),
-    project('flipkart-labs', {
-        title: 'Flipkart Labs', titleSmall: [ 'Flipkart', 'Labs' ], url: 'https://www.flipkart.com',
-        attributes: { role: [ 'Head of Product', '& Innovation' ], at: 'Flipkart' },
-        color: '#ffb400', emoji: [ '🧪', '🛍️', '🌍' ],
+    project('experiments', {
+        title: 'Experiments', titleSmall: [ 'Experi-', 'ments' ], url: call,
+        attributes: { role: 'Service', at: [ 'From the', 'garage' ] },
+        color: '#9b6bff', emoji: [ '🔧', '🧪', '💥' ],
         cards: {
-            what: 'A lab for bets too early for the core business.',
-            how: [ 'Idea', 'Prototype', 'Real shoppers', 'Scale or stop' ],
-            why: 'Flipverse drew 750,000+ people from 100 countries.'
+            what: 'Happy accidents, kept on purpose.',
+            how: [ 'Try weird', 'Break a rule', 'Ship the best one' ],
+            why: 'The safe idea is already taken.'
         }
     }),
-    project('sentient', {
-        title: 'Sentient', titleSmall: [ 'Sentient' ], url: 'https://5aitec.com',
-        attributes: { role: [ 'Head of', 'AI Platform' ], at: 'Founding team' },
-        color: '#ff7ac3', emoji: [ '🧠', '🔓', '🛠️' ],
+    project('herd-test', {
+        title: 'The Herd Test', titleSmall: [ 'Herd', 'Test' ], url: call,
+        attributes: { role: 'Free', at: [ 'For your', 'homepage' ] },
+        color: '#47c97a', emoji: [ '🐑', '🪞', '🧹' ],
         cards: {
-            what: 'Open-source reasoning models that pay their builders.',
-            how: [ 'Model', 'Reasoner', 'Platform', 'Builders' ],
-            why: 'Intelligence this important should not come only from closed labs.'
-        }
-    }),
-    project('spuddish', {
-        title: 'Spuddish', titleSmall: [ 'Spuddish' ], url: 'https://5aitec.com',
-        attributes: { role: 'Investor' },
-        color: '#c98a3c', emoji: [ '🥔', '🌱', '🚀' ],
-        cards: {
-            what: 'How I invest. Seed and earlier.',
-            how: [ 'Idea', 'First product', 'First buyer', 'Repeatable motion' ],
-            why: 'Fun tech, to make tech fun. Run partly by agents, partly by potatoes.'
-        }
-    }),
-    project('omvara', {
-        title: 'Omvara', titleSmall: [ 'Omvara' ], url: 'https://omvara.ngo',
-        attributes: { role: 'Founder', at: [ 'Bangalore', 'Coimbatore' ] },
-        color: '#47c97a', emoji: [ '🍛', '🐕', '🏠' ],
-        cards: {
-            what: 'Food, shelter, medicine and animal rescue.',
-            how: [ 'Self-funded', 'No outside capital', 'Hands on the ground' ],
-            why: '50,000+ meals served, and counting.'
+            what: 'Is your copy part of the herd?',
+            how: [ 'Paste your line', 'Spot the cliches', 'Keep the real words' ],
+            why: 'Sound like everyone, and nobody hears you.'
         }
     }),
 ]

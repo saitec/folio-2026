@@ -1,0 +1,115 @@
+// Liquid glass: one material for every piece of UI.
+// Tinted, blurred, saturated backdrop + a soft specular sheen + bright inner rims.
+// Chromium also gets a real refraction pass through the #liquid-glass SVG filter.
+@css {
+:root {
+    --glass-tint: rgba(36, 26, 52, 0.34);
+    --glass-tint-strong: rgba(30, 22, 44, 0.56);
+    --glass-sheen: radial-gradient(130% 90% at 18% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 58%);
+    --glass-blur: blur(18px) saturate(185%) brightness(1.05);
+    --glass-liquid: url(#liquid-glass) blur(10px) saturate(185%) brightness(1.05);
+    --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 1px 0 0 rgba(255, 255, 255, 0.2), inset -1px 0 0 rgba(255, 255, 255, 0.1), inset 0 -1px 1px rgba(255, 255, 255, 0.16);
+    --glass-drop: 0 14px 34px rgba(18, 10, 36, 0.3), 0 2px 6px rgba(18, 10, 36, 0.18);
+    --glass-radius: 18px;
+}
+
+.notifications .notification,
+.menu-trigger .button-inner,
+.map-trigger .button-inner,
+.map,
+.map .close .button-inner,
+.menu .container,
+.menu .navigation .item .button-inner,
+.menu .close .button-inner,
+.modals .content,
+.tooltip,
+.herd-chip,
+.herd-shout {
+    background: var(--glass-sheen), var(--glass-tint) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: var(--glass-rim), var(--glass-drop);
+    color: #ffffff;
+}
+
+html.has-liquid .notifications .notification,
+html.has-liquid .menu-trigger .button-inner,
+html.has-liquid .map-trigger .button-inner,
+html.has-liquid .menu .navigation .item .button-inner,
+html.has-liquid .menu .close .button-inner,
+html.has-liquid .herd-chip,
+html.has-liquid .herd-shout {
+    -webkit-backdrop-filter: var(--glass-liquid);
+    backdrop-filter: var(--glass-liquid);
+}
+
+/* Drop the old outline frames, they fight the glass */
+.menu-trigger .button-inner::after,
+.map-trigger .button-inner::after,
+.menu .navigation .item .button-inner::after,
+.menu .close .button-inner::after,
+.map .close .button-inner::after,
+.menu .previews::after { display: none !important; }
+
+/* Corner buttons: floating glass tiles */
+.menu-trigger, .map-trigger {
+    right: calc(14px + env(safe-area-inset-right)) !important;
+    width: 48px !important;
+    height: 48px !important;
+}
+.menu-trigger { top: calc(14px + env(safe-area-inset-top)) !important; }
+.map-trigger { top: calc(72px + env(safe-area-inset-top)) !important; }
+.menu-trigger .button-inner,
+.map-trigger .button-inner {
+    width: 100% !important;
+    border-radius: 16px;
+    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.6, 1), opacity 0.3s !important;
+}
+html:not(.is-mode-touch) .menu-trigger:hover .button-inner,
+html:not(.is-mode-touch) .map-trigger:hover .button-inner { transform: translateY(-2px) scale(1.06) !important; }
+.menu-trigger .button-inner .icon-container,
+.map-trigger .button-inner .icon-container { left: 0 !important; opacity: 0.9 !important; }
+html.input-filter-menu .menu-trigger .button-inner,
+html.input-filter-modal .menu-trigger .button-inner,
+html.input-filter-intro .menu-trigger .button-inner,
+html.input-filter-cinematic .menu-trigger .button-inner,
+html.input-filter-menu .map-trigger .button-inner,
+html.input-filter-modal .map-trigger .button-inner,
+html.input-filter-intro .map-trigger .button-inner,
+html.input-filter-cinematic .map-trigger .button-inner { transform: scale(0.6) !important; opacity: 0; }
+
+/* Notifications: rounded glass cards */
+.notifications .notification {
+    border-radius: var(--glass-radius);
+    overflow: hidden;
+    text-shadow: 0 1px 2px rgba(20, 10, 30, 0.35);
+}
+.notifications { top: calc(14px + env(safe-area-inset-top)) !important; }
+
+/* Menu: one glass slab, content sits on a deeper tint so it stays readable */
+.menu .container {
+    border-radius: 26px;
+    overflow: hidden;
+    background: var(--glass-sheen), var(--glass-tint-strong) !important;
+}
+.menu .previews,
+.menu .contents,
+.menu .contents .content { background: transparent !important; }
+.menu .previews { margin: 8px; border-radius: 20px; overflow: hidden; }
+.menu .navigation { gap: 6px !important; }
+.menu .navigation .item .button-inner,
+.menu .close .button-inner { border-radius: 14px 14px 0 0; }
+.menu .navigation .item.is-active .button-inner { background: var(--glass-sheen), rgba(255, 255, 255, 0.22) !important; }
+.menu .close .button-inner { background: var(--glass-sheen), rgba(255, 91, 74, 0.5) !important; }
+
+/* Modals and map */
+.modals .content, .map { border-radius: 24px; overflow: hidden; background: var(--glass-sheen), var(--glass-tint-strong) !important; }
+.map .close .button-inner { border-radius: 14px; }
+.tooltip { border-radius: 12px !important; }
+.tooltip::after { display: none; }
+
+/* Touch: no dark band behind the action buttons */
+.touch-buttons .overlay { background: none !important; }
+.touch-buttons .list button { text-shadow: 0 2px 10px rgba(20, 10, 30, 0.55); }
+}

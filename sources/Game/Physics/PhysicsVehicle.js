@@ -11,11 +11,11 @@ export class PhysicsVehicle
 
         this.events = new Events()
 
-        this.steeringAmplitude = 0.5
+        this.steeringAmplitude = 0.85
         this.engineForceAmplitude = 300
         this.boostMultiplier = 2
         this.topSpeed = 5
-        this.topSpeedBoost = 40
+        this.topSpeedBoost = 10
         this.brakeAmplitude = 35
         this.idleBrake = 0.06
         this.reverseBrake = 0.4

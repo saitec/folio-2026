@@ -1,259 +1,90 @@
 <div align="center">
 
-<img src="docs/media/wake.webp" alt="A black screen, one plus flickers, the floor lights up, then the world grows around a red car and the SAITEC letters" width="100%" />
+<img src="docs/media/herdunherd-world.png" alt="A shepherd with a mop on the studio floor, kawaii idea sheep around the HERDUNHERD letters" width="100%" />
 
-# folio 2026
+# herdunherd
 
-**My folio is a world you drive through.**
+**If you're part of the herd, you won't stand out.**
 
-### [▶ drive it now](https://saitec.github.io/folio-2026/)
-
-`saitec.github.io/folio-2026`
+A creative studio for a post-slop world. The website is a game.
 
 </div>
 
 ```
         ╭──────────────────────────────────────────────╮
-        │   hey, i'm sai.                              │
-        │   i build where AI meets AR.                 │
-        │   twelve years of starting companies.        │
-        │   four of them got acquired.                 │
+        │   you're the shepherd.                       │
+        │   the ideas are shy. walk them in.           │
+        │   the chrome herd copies everything.         │
+        │   mop it, and the idea comes back.           │
         │                                              │
-        │   so i made my folio a game.                 │
-        │   hop in. the road is my life so far. 🚗     │
+        │   p.s. one purple sheep never followed.      │
         ╰──────────────────────────────────────────────╯
 ```
 
 ---
 
-## what's out there
+## how it plays
 
 ```
-            ╔═══════════════════════════════╗
-            ║        S  A  I  T  E  C        ║
-            ║            🚗 you              ║
-            ╚═══════════════╤═══════════════╝
-                            │
-     ┌──────────────┬───────┼───────┬──────────────┐
-     ▼              ▼       ▼       ▼              ▼
- 🛣 career     🗂 projects  🧪 lab   👋 social     🏆 wins
- the road      the boards  the     the links     achievements
- 2009 → now    what/how/   repos                 to unlock
-               why
-     ▲              ▲       ▲       ▲              ▲
-     └──────────────┴───────┼───────┴──────────────┘
-                            │
-        🏁 race · 🎳 bowling · 🍪 cookies · ⏳ time machine
-```
-
-Drive anywhere. Crash into anything. Every zone tells one part of the story.
-
----
-
-## watch it move
-
-<table>
-<tr>
-<td width="50%"><img src="docs/media/crash.webp" alt="The car clips the C of SAITEC, hits explosive crates and flips" /></td>
-<td width="50%"><img src="docs/media/career.webp" alt="The car rolls down the career road as labels rise for Supertext, Scapic and Stanford" /></td>
-</tr>
-<tr>
-<td><sub><b>crash into anything.</b> the letters fall. the crates go boom.</sub></td>
-<td><sub><b>drive the road.</b> every year you pass lifts its label.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/media/projects.webp" alt="The ShopOS board opens and flips from What to How" /></td>
-<td><img src="docs/media/lab.webp" alt="The lab opens and flips through open-source experiments" /></td>
-</tr>
-<tr>
-<td><sub><b>open a board.</b> what, then how, then why.</sub></td>
-<td><sub><b>poke the lab.</b> every screen is a repo you can open.</sub></td>
-</tr>
-</table>
-
-<div align="center">
-
-<img src="docs/media/devices.jpg" alt="The folio open in a browser window: the red car, the trees and the SAITEC letters" width="100%" />
-
-<sub>one link. no install. just drive.</sub>
-
-🎬 [watch the full tour](docs/media/tour.mp4) · 35 seconds
-
-</div>
-
----
-
-## take a look
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/02-start.jpg" alt="The car on a glowing start pad with a click to start note" /></td>
-<td width="50%"><img src="docs/screenshots/03-home.jpg" alt="The home panel that says hey, I'm Sai" /></td>
-</tr>
-<tr>
-<td><sub><b>the start pad.</b> click and the world grows around you.</sub></td>
-<td><sub><b>say hi.</b> the menu tells you who's driving.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/04-career.jpg" alt="The career road with glowing lines for each year" /></td>
-<td><img src="docs/screenshots/05-projects.jpg" alt="The ShopOS board in the projects zone" /></td>
-</tr>
-<tr>
-<td><sub><b>the career road.</b> drive forward and the years tick up.</sub></td>
-<td><sub><b>the projects zone.</b> one board per thing i built.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/06-project-card.jpg" alt="A project card with What, How and Why" /></td>
-<td><img src="docs/screenshots/07-project-next.jpg" alt="The Sloosh card on the project board at night" /></td>
-</tr>
-<tr>
-<td><sub><b>what, how, why.</b> every project gets a what, a how and a why.</sub></td>
-<td><sub><b>flip through.</b> ShopOS, Sloosh, SeeIt, Scapic and more.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/08-lab.jpg" alt="The lab zone with experiment screens" /></td>
-<td><img src="docs/screenshots/09-night.jpg" alt="The lab zone at night under blue light" /></td>
-</tr>
-<tr>
-<td><sub><b>the lab.</b> my open-source experiments. one tap opens the repo.</sub></td>
-<td><sub><b>day turns to night.</b> the sky keeps its own clock.</sub></td>
-</tr>
-<tr>
-<td colspan="2"><img src="docs/screenshots/10-loading.jpg" alt="A dark floor of glowing plus signs as the world loads" /></td>
-</tr>
-<tr>
-<td colspan="2"><sub><b>the wake-up.</b> black screen. one plus flickers. then the floor lights up while the world loads.</sub></td>
-</tr>
-</table>
-
----
-
-## the road so far
-
-Drive the career zone and this plays out under your wheels.
-
-```
-2010 ─┬─ 📚 RV PU College ........ quiz · cricket · debate
-2012 ─┼─ 🎓 RVCE ................. telecom engineering
-2013 ─┼─ 📱 Aeriem ............... co-founder
-2015 ─┼─ 💬 Supertext ............ a shop inside your chat
-2016 ─┼─ 🌲 Stanford GSB ......... business program
-2017 ─┼─ 🧊 Scapic ............... no-code AR + VR
-2020 ─┼─ 🛒 Flipkart ............. camera + labs ── acquired us
-2023 ─┼─ 🟣 Polygon Labs ......... developer studio
-2024 ─┼─ 🧠 Sentient ............. head of AI platform
-2024 ─┼─ 🏬 ShopOS ............... co-founder + CEO ──────► now
-2024 ─┼─ 🥔 Spuddish ............. investor ──────────────► now
-2025 ─┴─ 👓 SeeIt AI ............. open-source glasses ───► now
-```
-
----
-
-## what's inside
-
-```
- ┌─ 🗂 projects ───────────────────────────────────────────┐
- │  ShopOS · Sloosh · SeeIt AI · Scapic · Flipkart Camera   │
- │  Flipkart Labs · Sentient · Spuddish · Omvara            │
- └──────────────────────────────────────────────────────────┘
- ┌─ 🧪 lab ────────────────────────────────────────────────┐
- │  GitHub Run · ReelFactory · AI Car Perfume               │
- │  AI Cloud Kitchen · AI Browser Fork · Mac vs PC Remix    │
- │  Sound Sheets · Apple DNA Study · AI Lab Careers         │
- │  Research Studies · Battle Cards · Skills.md · Foveated  │
- └──────────────────────────────────────────────────────────┘
- ┌─ 👋 social ─────────────────────────────────────────────┐
- │  X · Instagram · Substack · LinkedIn · GitHub · Mail     │
- │  my site · book a call                                   │
- └──────────────────────────────────────────────────────────┘
-```
-
----
-
-## how it's built
-
-```
-   your browser
+   🐑 idea ──(you walk behind it)──▶  🌸 studio floor 🌸
+                                          │
+                       three ideas rest ──┤──▶ ✨ shipped to a client
+                                          │
+   🤖 chrome herd ──(touches an idea)──▶ idea goes chrome
         │
-        ▼
- ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
- │   three.js   │ ──► │    rapier    │ ──► │   howler     │
- │  draws it    │     │  physics     │     │  sound       │
- └──────────────┘     └──────────────┘     └──────────────┘
-        ▲
-        │  my story lives in four small files
- ┌──────┴───────────────────────────────────────────────┐
- │  sources/data/career.js    → the road                 │
- │  sources/data/projects.js  → the boards               │
- │  sources/data/lab.js       → the experiments          │
- │  sources/data/social.js    → the links                │
- └───────────────────────────────────────────────────────┘
+        └──(mop it / shout)──▶ it lands as an idea again
 ```
 
-Change a file. Paint the cards. Build. Ship.
+- **Walk**: arrows / WASD, or drag on a phone.
+- **Shout**: `H`, or the 📣 button on touch. The chrome herd within reach flies.
+- **Mop**: just walk into a chrome sheep.
+- **The studio floor** is safe ground. The herd can't come in.
+- **Big ideas** show up gold. They count for three.
+- **The purple one** says "this could be you." Stand near her. Once she follows, ideas trust you more.
+
+<img src="docs/media/herdunherd-loader.png" alt="The loading circle: a purple kawaii sheep hops along the ring, then waits in the middle with the shepherd" width="49%" /> <img src="docs/media/herdunherd-glass.png" alt="The menu as a liquid glass panel over the world" width="49%" />
 
 ---
 
-## run it yourself
+## run it
 
 ```bash
-git clone https://github.com/saitec/folio-2026
-cd folio-2026
-cp .env.example .env      # skip this and the intro never ends
-npm install --force
-npm run dev               # opens localhost
+npm install
+npm run dev        # local, hot reload
+npm run build      # static site in dist/
 ```
 
-## change the story
+### ship it as a Claude artifact
 
-<img src="docs/media/edit-a-line.webp" alt="An editor where a line is typed into projects.js, saved, and the painted Sloosh card appears" width="100%" />
-
-Edit one line. Paint the cards. The world picks it up.
+The artifact host refuses `.glb` and `.ktx`, and holds at most 512 files. So:
 
 ```bash
-# 1. edit sources/data/*.js
-
-# 2. paint the career labels and the what / how / why cards
-npm run cards
-
-# 3. rebuild the 3D letters and the career road
-node scripts/saitec-letters.mjs <original areas.glb> <original areas-compressed.glb>
-
-# 4. ship it to github pages
-npm run deploy
+npm run build
+python3 scripts/artifact-pack.py dist   # glb ➜ base64 .glb.txt, drops ktx/wav/eot
 ```
 
-`npm run cards` needs Chrome. Set `CHROME=/path/to/chrome` if it lives somewhere odd.
+The loader tries `.glb` first and quietly falls back to `.glb.txt`. Any normal host works with plain `dist/`.
 
 ---
 
-## how the videos are made
+## where things live
 
-```
- the real site ──► a frozen clock ──► one frame at a time ──► webp + mp4
-                   (scripts/media/rec.mjs)        (scripts/media/assemble.py)
+| file | what it does |
+| --- | --- |
+| `sources/Game/World/Herd.js` | the whole herding game: shepherd, flock, studio floor, ships, shouts, bubbles, HUD |
+| `sources/Game/World/Sheepmaker.js` | builds the kawaii sheep from round shapes, merged per material |
+| `sources/Game/World/Intro.js` | the loading circle, now with a sheep trotting on its tip |
+| `sources/style/glass.styl` | the liquid glass material for every piece of UI |
+| `sources/index.html` | copy, controls, the `#liquid-glass` SVG refraction filter |
+| `sources/data/projects.js` | the service boards (What, How, Why) |
+| `scripts/saitec-letters.mjs` | rebuilds the giant physics letters (`HERDUNHERD`) |
+| `scripts/artifact-pack.py` | packs `dist/` for the artifact host |
 
- a stageshow scene ──► a slowed clock ──► frames ──► webp + mp4
- (docs/media/stageshow/)  (scripts/media/stagecap.mjs)
-```
-
-The game's clock only ticks when the recorder says so. So every clip plays smooth, even on a slow machine.
-
----
-
-## what's next
-
-```
- [ ] real photos on the project boards
- [ ] a SeeIt glasses zone you can look through
- [ ] a ShopOS studio you can walk into
- [ ] talks and keynotes on the stage
- [ ] faster first load on phones
- [ ] my own music in the jukebox
-```
-
-Ideas, bugs, weird requests? [Open an issue](https://github.com/saitec/folio-2026/issues). Or just [say hi](https://x.com/5aitec).
+The car still exists. It's just invisible. The shepherd rides its physics body, so zones, map and camera all keep working.
 
 ---
 
-<sub>Forked and remixed from <a href="https://github.com/brunosimon/folio-2025">Bruno Simon's folio 2025</a>, MIT licensed. Thank you, Bruno.</sub>
+## credits
+
+Built on [Bruno Simon's folio-2025](https://github.com/brunosimon/folio-2025) (MIT), by way of [folio 2026](https://github.com/saitec/folio-2026/tree/main).
+three.js (WebGPU + TSL), Rapier, Howler, gsap, Vite. Sheep and glass by Herdunherd.

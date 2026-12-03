@@ -63,7 +63,7 @@ export class Player
             antiSpam: 0.1,
             onPlay: (item, count) =>
             {
-                item.volume = 0.3 + count * 0.08
+                item.volume = 0 // shepherd
                 item.rate = 0.9 + Math.random() * 0.2
             }
         })
@@ -76,7 +76,7 @@ export class Player
             antiSpam: 0.1,
             onPlaying: (item) =>
             {
-                item.volume = this.game.inputs.actions.get('honk').active ? 0.5 : 0
+                item.volume = 0 // shepherd: no horn
             }
         })
         this.sounds.spring1 = this.game.audio.register({
@@ -87,7 +87,7 @@ export class Player
             antiSpam: 1,
             onPlay: (item, count) =>
             {
-                item.volume = 0.05 + count * 0.02
+                item.volume = 0
                 item.rate = 1 + Math.random() * 0.1
             }
         })
@@ -99,7 +99,7 @@ export class Player
             antiSpam: 0.2,
             onPlay: (item, count) =>
             {
-                item.volume = 0.05 + count * 0.1
+                item.volume = 0
                 item.rate = 0.9 + Math.random() * 0.4
             }
         })
@@ -136,7 +136,7 @@ export class Player
                     let brakeEffect = Math.max(directionRatio, this.game.player.braking) * this.game.physicalVehicle.xzSpeed * 0.15 * this.game.physicalVehicle.wheels.inContactCount / 4
                     brakeEffect = clamp(brakeEffect, 0, 1)
 
-                    const volume = brakeEffect * 0.4
+                    const volume = brakeEffect * 0.1
                     const delta = volume - item.volume
 
                     if(delta > 0)
@@ -161,7 +161,7 @@ export class Player
                 {
                     const accelerating = Math.abs(this.game.player.accelerating) * 0.5
                     const boosting = this.game.player.boosting + 1
-                    const volume = Math.max(0.05, accelerating * boosting * 0.8)
+                    const volume = 0 // shepherd: no engine
                     const delta = volume - item.volume
                     const easing = delta > 0 ? 10 : 2.5
                     
@@ -181,7 +181,7 @@ export class Player
                 onPlaying: (item) =>
                 {
                     const speedEffect = clamp(this.game.physicalVehicle.xzSpeed * 0.1, 0, 1)
-                    const volume = speedEffect * 0.3
+                    const volume = 0
                     const delta = volume - item.volume
                     const easing = delta > 0 ? 10 : 2.5
                     
@@ -203,7 +203,7 @@ export class Player
             {
                 const accelerating = 0.5 + Math.abs(this.game.player.accelerating) * 0.5
                 const boosting = this.game.player.boosting
-                const volume = accelerating * boosting * 0.3
+                const volume = 0
                 const delta = volume - item.volume
                 const easing = delta > 0 ? 10 : 1
                 

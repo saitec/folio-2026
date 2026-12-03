@@ -108,6 +108,39 @@ export class ResourcesLoader
                 else
                 {
                     const loader = this.getLoader(_file[2])
+
+                    // Models: plain .glb first. Hosts that refuse .glb (like the Claude artifact host)
+                    // get the base64 .glb.txt copies made by scripts/artifact-pack.py
+                    if(_file[2] === 'gltf' && /\.glb(\?|$)/.test(_file[1]))
+                    {
+                        const fromText = () =>
+                        {
+                        ResourcesLoader.glbAsText = true
+                        const url = _file[1].replace(/\.glb(\?.*)?$/, '.glb.txt$1')
+                        fetch(url)
+                            .then(response => response.ok ? response.text() : Promise.reject())
+                            .then(text =>
+                            {
+                                const binary = atob(text.trim())
+                                const bytes = new Uint8Array(binary.length)
+                                for(let i = 0; i < binary.length; i++)
+                                    bytes[i] = binary.charCodeAt(i)
+                                loader.parse(bytes.buffer, '', resource =>
+                                {
+                                    save(_file, resource)
+                                    progress()
+                                }, () => error(_file))
+                            })
+                            .catch(() => error(_file))
+                        }
+
+                        if(ResourcesLoader.glbAsText)
+                            fromText()
+                        else
+                            loader.load(_file[1], resource => { save(_file, resource); progress() }, undefined, fromText)
+                        continue
+                    }
+
                     loader.load(
                         _file[1],
                         resource => {

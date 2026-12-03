@@ -8,7 +8,7 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js'
 import career, { careerStart, careerEnd } from '../sources/data/career.js'
 const sizes = JSON.parse(fs.readFileSync('scripts/career-sizes.json', 'utf8'))
 
-const WORD = 'SAITEC', H = 1.4474, D = 0.46, GAP = 0.14
+const WORD = 'HERDUNHERD', H = 1.4474, D = 0.46, GAP = 0.14
 const font = new FontLoader().parse(JSON.parse(fs.readFileSync('scripts/fonts/helvetiker_bold.typeface.json', 'utf8')))
 const make = (ch) => { const g = new TextGeometry(ch, { font, size: 1, depth: 1, curveSegments: 5, bevelEnabled: false }); g.computeBoundingBox(); return g }
 const ref = make('T'); const s = H / (ref.boundingBox.max.y - ref.boundingBox.min.y)
