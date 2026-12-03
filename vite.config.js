@@ -2,7 +2,6 @@ import 'dotenv/config'
 import restart from 'vite-plugin-restart'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 export default {
     root: 'sources/', // Sources files (typically where index.html is)
@@ -30,7 +29,7 @@ export default {
                     groups:
                     [
                         { name: 'three', test: /node_modules[\\/]three[\\/]/ },
-                        { name: 'vendor', test: /node_modules[\\/](gsap|howler|camera-controls|msgpack-lite|buffer|base64-js|ieee754|seedrandom|uuid|normalize-wheel|emoji-regex|int64-buffer|event-lite|isarray)[\\/]/ }
+                        { name: 'vendor', test: /node_modules[\\/](gsap|howler|camera-controls|seedrandom|normalize-wheel)[\\/]/ }
                     ]
                 }
             }
@@ -40,7 +39,6 @@ export default {
     [
         wasm(),
         restart({ restart: [ '../static/**', ] }), // Restart server on static file change
-        nodePolyfills({ include: [ 'buffer' ], globals: { Buffer: true, global: true, process: false } }), // msgpack-lite only needs Buffer; the full set dragged in ~1 MB of crypto code
         // basicSsl()
     ]
 }

@@ -7,7 +7,6 @@ import { Player } from '../../Player.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { add, color, float, Fn, max, mix, normalGeometry, objectPosition, PI, positionGeometry, positionWorld, rotateUV, sin, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { alea } from 'seedrandom'
-import { InputFlag } from '../../InputFlag.js'
 import { Area } from './Area.js'
 import { timeToRaceString, timeToReadableString } from '../../utilities/time.js'
 
@@ -851,9 +850,6 @@ export class CircuitArea extends Area
         ]
         const interline = resolution / 12
 
-        const loadedFlags = new Map()
-        const flagsWidth = 54
-        const flagsHeight = 36
         this.leaderboard.update = (scores = null) =>
         {
             const draw = () =>
@@ -861,21 +857,13 @@ export class CircuitArea extends Area
                 // Clear
                 context.clearRect(0, 0, canvas.width, canvas.height)
 
-                if(scores === null)
-                {
-                    context.font = font
-                    context.fillStyle = '#ff87a2'
-                    context.textBaseline = 'middle'
-                    context.textAlign = 'center'
-                    context.fillText('OFFLINE', resolution * 0.5, resolution * 0.5)
-                }
-                else if(scores.length === 0)
+                if(!scores || scores.length === 0)
                 {
                     context.font = font
                     context.fillStyle = '#ffffff'
                     context.textBaseline = 'middle'
                     context.textAlign = 'center'
-                    context.fillText('NO SCORE YET TODAY', resolution * 0.5, resolution * 0.5)
+                    context.fillText('NO RUNS YET', resolution * 0.5, resolution * 0.5)
                 }
                 else
                 {
@@ -889,17 +877,6 @@ export class CircuitArea extends Area
                         context.textAlign = columsSettings[0].align
                         context.fillText(rank, columsSettings[0].x, (rank + 0.5) * interline)
 
-                        const image = loadedFlags.get(score[1])
-
-                        if(image)
-                            context.drawImage(
-                                image,
-                                columsSettings[1].x,
-                                (rank + 0.4) * interline - flagsHeight / 2,
-                                flagsWidth,
-                                flagsHeight
-                            )
-
                         context.textAlign = columsSettings[2].align
                         context.fillText(score[0], columsSettings[2].x, (rank + 0.5) * interline)
 
@@ -911,51 +888,15 @@ export class CircuitArea extends Area
                 }
                 textTexture.needsUpdate = true
             }
-            const testFlagsLoaded = () =>
-            {
-                if(flagsToLoad === 0)
-                    draw()
-            }
-
-            let flagsToLoad = 0
-
             this.leaderboard.maxTime = 0
             this.leaderboard.scores = scores
 
             if(scores)
-            {
                 for(const score of scores)
-                {
-                    const countryCode = score[1]
-                    if(countryCode)
-                    {                    
-                        const country = this.menu.inputFlag.countries.get(countryCode)
-
-                        if(country)
-                        {
-                            if(!loadedFlags.has(countryCode))
-                            {
-                                const image = new Image()
-                                image.onload = () =>
-                                {
-                                    flagsToLoad--
-                                    testFlagsLoaded()
-                                }
-                                image.src = country.imageUrl
-
-                                loadedFlags.set(countryCode, image)
-
-                                flagsToLoad++
-                            }
-                        }
-                    }
-
                     if(score[2] > this.leaderboard.maxTime)
                         this.leaderboard.maxTime = score[2]
-                }
-            }
 
-            testFlagsLoaded()
+            draw()
         }
 
         this.leaderboard.update(null)
@@ -1032,45 +973,6 @@ export class CircuitArea extends Area
         const mesh = this.references.items.get('leaderboardReset')[0]
         mesh.material = material
 
-        this.resetTime.activate = (resetTime = 0) =>
-        {
-            this.resetTime.isActive = true
-            this.resetTime.resetTime = resetTime
-
-            this.resetTime.interval = setInterval(this.resetTime.tryDraw, 1000)
-            this.resetTime.tryDraw()
-        }
-
-        this.resetTime.deactivate = () =>
-        {
-            this.resetTime.isActive = true
-            this.resetTime.lastTimeDrawn = null
-            clearInterval(this.resetTime.interval)
-            this.resetTime.draw(null)
-        }
-
-        const dayDuration = 24 * 60 * 60 * 1000
-
-        this.resetTime.tryDraw = () =>
-        {
-            const timeToReset = dayDuration - (Date.now() - this.resetTime.resetTime) % dayDuration
-
-            const formatedTime = timeToReadableString(timeToReset / 1000, true, true, false)
-
-            if(formatedTime !== this.resetTime.lastTimeDrawn)
-            {
-                this.resetTime.lastTimeDrawn = formatedTime
-
-                this.resetTime.finalFormatedTime = formatedTime === '' ? 'now' : `in ${formatedTime}`
-                this.resetTime.draw(this.resetTime.finalFormatedTime)
-
-                if(this.menu.instance.isOpen)
-                    this.menu.resetTimeElement.textContent = this.resetTime.finalFormatedTime
-            }
-
-            this.resetTime.lastTimeToReset = timeToReset
-        }
-
         this.resetTime.draw = (text = null) =>
         {
             // Clear
@@ -1089,6 +991,8 @@ export class CircuitArea extends Area
 
             textTexture.needsUpdate = true
         }
+
+        this.resetTime.draw('your best runs')
     }
 
     setPodium()
@@ -1147,7 +1051,6 @@ export class CircuitArea extends Area
     {
         this.menu = {}
         this.menu.instance = this.game.menu.items.get('circuit')
-        this.menu.resetTimeElement = this.menu.instance.contentElement.querySelector('.js-reset-time')
         this.menu.leaderboardContainerElement = this.menu.instance.contentElement.querySelector('.js-leaderboard-container')
         this.menu.leaderboardElement = this.menu.leaderboardContainerElement.querySelector('.js-leaderboard tbody')
         this.menu.racingButtons = this.menu.instance.contentElement.querySelector('.js-racing-buttons')
@@ -1175,16 +1078,10 @@ export class CircuitArea extends Area
                 
                 for(const score of scores)
                 {
-                    let flag = ''
-                    const country = this.menu.inputFlag.countries.get(score[1])
-
-                    if(country)
-                        flag = /* html */`<img width="27" height="18" src="${country.imageUrl}" loading="lazy">`
-
                     html += /* html */`
                         <tr>
                             <td>${rank}</td>
-                            <td>${flag}</td>
+                            <td></td>
                             <td>${score[0]}</td>
                             <td>${timeToRaceString(score[2] / 1000)}</td>
                         </tr>
@@ -1235,12 +1132,6 @@ export class CircuitArea extends Area
             this.game.menu.open('controls')
         })
 
-        // Reset time
-        this.menu.instance.events.on('open', () =>
-        {
-            if(this.resetTime.finalFormatedTime)
-                this.menu.resetTimeElement.textContent = this.resetTime.finalFormatedTime
-        })
     }
 
     setEndModal()
@@ -1259,93 +1150,6 @@ export class CircuitArea extends Area
             this.game.modals.close()
         })
 
-        this.menu.inputGroup = this.endModal.instance.element.querySelector('.js-input-group')
-        this.menu.input = this.menu.inputGroup.querySelector('.js-input')
-
-        const sanatize = (text = '', trim = false, limit = false, stripNonLetter = false, toUpper = false) =>
-        {
-            let sanatized = text
-            if(trim)
-                sanatized = sanatized.trim()
-
-            if(stripNonLetter)
-                sanatized = sanatized.replace(/[^a-z]/gi, '')
-            
-            if(limit)
-                sanatized = sanatized.substring(0, 3)
-
-            if(toUpper)
-                sanatized = sanatized.toUpperCase()
-
-            return sanatized
-        }
-
-        const submit = () =>
-        {
-            const sanatized = sanatize(this.menu.input.value, true, true, true, true)
-            
-            if(sanatized.length === 3 && this.game.server.connected)
-            {
-                // Insert
-                this.game.server.send({
-                    type: 'circuitInsert',
-                    countryCode: this.menu.inputFlag.country ? this.menu.inputFlag.country.code : '',
-                    tag: sanatized,
-                    duration: Math.round(this.timer.elapsedTime * 1000),
-                    checkpointTimings: this.checkpoints.timings
-                })
-
-                // Achievement
-                this.game.achievements.setProgress('circuitLeaderboard', 1)
-
-                // Close modal
-                this.game.modals.close()
-            }
-        }
-
-        const updateGroup = () =>
-        {
-            if(this.menu.input.value.length === 3 && this.game.server.connected)
-                this.menu.inputGroup.classList.add('is-valide')
-            else
-                this.menu.inputGroup.classList.remove('is-valide')
-        }
-
-        this.menu.input.addEventListener('input', () =>
-        {
-            const sanatized = sanatize(this.menu.input.value, false, true, true, true)
-            this.menu.input.value = sanatized
-            updateGroup()
-        })
-
-        this.menu.inputGroup.addEventListener('submit', (event) =>
-        {
-            event.preventDefault()
-
-            submit()
-        })
-
-        this.menu.instance.events.on('closed', () =>
-        {
-            this.menu.input.value = ''
-            updateGroup()
-            this.menu.inputFlag.close()
-        })
-            
-        this.game.server.events.on('connected', () =>
-        {
-            updateGroup()
-        })
-
-        this.game.server.events.on('disconnected', () =>
-        {
-            updateGroup()
-        })
-
-        /**
-         * Flag
-         */
-        this.menu.inputFlag = new InputFlag(this.menu.inputGroup.querySelector('.js-input-flag'))
     }
 
     restart()
@@ -1465,38 +1269,30 @@ export class CircuitArea extends Area
 
     setData()
     {
-        // Server message event
-        this.game.server.events.on('message', (data) =>
-        {
-            // Init and insert
-            if(data.type === 'init')
-            {
-                this.resetTime.activate(data.circuitResetTime)
-                this.leaderboard.update(data.circuitLeaderboard)
-                this.menu.updateLeaderboard(data.circuitLeaderboard)
-            }
-            else if(data.type === 'circuitUpdate')
-            {
-                this.leaderboard.update(data.circuitLeaderboard)
-                this.menu.updateLeaderboard(data.circuitLeaderboard)
-            }
-        })
+        // Personal best runs, kept in this browser (top 10)
+        this.data = {}
 
-        // Server disconnected
-        this.game.server.events.on('disconnected', () =>
-        {
-            this.resetTime.deactivate()
-            this.leaderboard.update(null)
-            this.menu.updateLeaderboard(null)
-        })
+        try { this.data.times = JSON.parse(localStorage.getItem('circuitTimes')) || [] } catch(e) { this.data.times = [] }
 
-        // Message already received
-        if(this.game.server.initData)
+        this.data.toScores = () => this.data.times.map((time) => [ 'YOU', '', time ])
+
+        this.data.insert = (time) =>
         {
-            this.resetTime.activate(this.game.server.initData.circuitResetTime)
-            this.leaderboard.update(this.game.server.initData.circuitLeaderboard)
-            this.menu.updateLeaderboard(this.game.server.initData.circuitLeaderboard)
+            this.data.times.push(time)
+            this.data.times.sort((a, b) => a - b)
+            this.data.times = this.data.times.slice(0, 10)
+            try { localStorage.setItem('circuitTimes', JSON.stringify(this.data.times)) } catch(e) {}
+
+            const scores = this.data.toScores()
+            this.leaderboard.update(scores)
+            this.menu.updateLeaderboard(scores)
+
+            return this.data.times.indexOf(time) !== -1
         }
+
+        const scores = this.data.toScores()
+        this.leaderboard.update(scores)
+        this.menu.updateLeaderboard(scores)
     }
 
     setAchievement()
@@ -1602,17 +1398,17 @@ export class CircuitArea extends Area
                     })
                 }
 
-                // Circuit en modal (if server connected)
-                if(this.game.server.connected && !forced)
+                // Personal best + end modal
+                if(!forced)
                 {
+                    const inTop10 = this.data.insert(Math.round(this.timer.elapsedTime * 1000))
+
+                    if(inTop10)
+                        this.game.achievements.setProgress('circuitLeaderboard', 1)
+
                     gsap.delayedCall(1, () =>
                     {
-                        // In top 10
-                        if(this.leaderboard.scores === null || this.leaderboard.scores.length < 10 || this.timer.elapsedTime * 1000 < this.leaderboard.maxTime)
-                            this.endModal.instance.element.classList.add('is-top-10')
-                        else
-                            this.endModal.instance.element.classList.remove('is-top-10')
-                        
+                        this.endModal.instance.element.classList.toggle('is-top-10', inTop10)
                         this.game.modals.open('circuit-end')
                     })
                 }

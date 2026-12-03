@@ -35,15 +35,6 @@ export class AltarArea extends Area
         this.setData()
         this.setAchievement()
 
-        // Offline counter
-        if(!this.game.server.connected)
-            this.updateText('...')
-            
-        this.game.server.events.on('disconnected', () =>
-        {
-            this.updateText('...')
-        })
-
         // Debug
         if(this.game.debug.active)
         {
@@ -402,7 +393,6 @@ export class AltarArea extends Area
                 this.animateBeam()
                 this.animateBeamParticles()
                 this.data.insert()
-                this.updateText(this.value + 1)
                 this.game.player.die()
                 this.sounds.deathBell2.play()
                 gsap.delayedCall(2.2, () =>
@@ -416,32 +406,39 @@ export class AltarArea extends Area
 
     setData()
     {
+        // Single player cataclysm: every few sacrifices summon the tornado
+        const PER_CATACLYSM = 5
+        const DURATION = 90
+
         this.data = {}
-        
+        try { this.data.count = parseInt(localStorage.getItem('altarSacrifices')) || 0 } catch(e) { this.data.count = 0 }
+
+        const sync = () =>
+        {
+            this.updateText(this.data.count)
+            this.progressUniform.value = (this.data.count % PER_CATACLYSM) / PER_CATACLYSM
+        }
+
         this.data.insert = () =>
         {
-            this.game.server.send({
-                type: 'cataclysmInsert'
-            })
-        }
+            this.data.count++
+            try { localStorage.setItem('altarSacrifices', this.data.count) } catch(e) {}
 
-        // Server message event
-        this.game.server.events.on('message', (data) =>
-        {
-            // Init and insert
-            if(data.type === 'init' || data.type === 'cataclysmUpdate')
+            if(this.data.count % PER_CATACLYSM === 0)
             {
-                this.updateText(data.cataclysmCount)
-                this.progressUniform.value = data.cataclysmProgress
+                this.progressUniform.value = 1
+                this.game.tornado?.start()
+                clearTimeout(this.data.stopTimeout)
+                this.data.stopTimeout = setTimeout(() => this.game.tornado?.stop(), DURATION * 1000)
+                gsap.delayedCall(3, sync)
             }
-        })
-
-        // Init message already received
-        if(this.game.server.initData)
-        {
-            this.updateText(this.game.server.initData.cataclysmCount)
-            this.progressUniform.value = this.game.server.initData.cataclysmProgress
+            else
+            {
+                sync()
+            }
         }
+
+        sync()
     }
 
     updateText(value)

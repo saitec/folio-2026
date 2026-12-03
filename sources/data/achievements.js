@@ -55,12 +55,6 @@ export default
         1000
     ],
     [
-        'whisper',
-        'It\'s About Sending A Message',
-        'Post a whisper.',
-        1
-    ],
-    [
         'sea',
         'Under the sea',
         'Go make friend with the fishes.',

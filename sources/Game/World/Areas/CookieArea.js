@@ -365,8 +365,7 @@ export class CookieArea extends Area
         this.counter.add = () =>
         {
             this.counter.value++
-            // this.counter.value *= 2
-            this.throttleAmount++
+            try { localStorage.setItem('cookiesCount', this.counter.value) } catch(e) {}
             this.counter.update()
         }
 
@@ -400,55 +399,9 @@ export class CookieArea extends Area
             this.counter.texture.needsUpdate = true
         }
 
-        /**
-         * Server
-         */
-        this.throttleAmount = 0
-        this.counter.throttleUpdate = () =>
-        {
-            if(this.throttleAmount > 0)
-            {
-                this.game.server.send({
-                    type: 'cookiesInsert',
-                    amount: this.throttleAmount
-                })
-                this.throttleAmount = 0
-            }
-        }
-        
-        setInterval(() =>
-        {
-            this.counter.throttleUpdate()
-        }, 1000)
-
-        // Server message event
-        this.game.server.events.on('message', (data) =>
-        {
-            // Init and insert
-            if(data.type === 'init' || data.type === 'cookiesUpdate')
-            {
-                if(data.cookiesCount > this.counter.value)
-                {
-                    this.counter.value = data.cookiesCount
-                    this.counter.update()
-                }
-            }
-        })
-
-        // Message already received
-        if(this.game.server.initData)
-        {
-            this.counter.value = this.game.server.initData.cookiesCount
-        }
-
-        // Server connect / disconnect
-        if(this.game.server.connected)
-            this.counter.init()
-            
-        this.game.server.events.on('connected', () =>
-        {
-            this.counter.init()
-        })
+        // Your own cookie jar, saved in this browser
+        try { this.counter.value = parseInt(localStorage.getItem('cookiesCount')) || 0 } catch(e) {}
+        this.counter.init()
     }
 
     setAchievement()
