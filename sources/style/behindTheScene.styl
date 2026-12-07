@@ -7,3 +7,21 @@
 
     h2
         font-size 2rem
+    .mini-me
+        margin 0.6em 0 1.4em
+        width 78%
+
+        img
+            display block
+            width 100%
+            border-radius 14px
+            border 3px solid #ffffff
+            box-shadow 0 10px 30px rgba(0, 0, 0, 0.35)
+            transform rotate(-2deg)
+            animation mini-me-bob 4s ease-in-out infinite
+
+@keyframes mini-me-bob
+    0%, 100%
+        translate 0 0
+    50%
+        translate 0 -6px

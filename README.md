@@ -83,6 +83,23 @@ Drive anywhere. Crash into anything. Every zone tells one part of the story.
 
 ---
 
+## meet mini me
+
+<img src="docs/media/mini-me.jpg" alt="A tiny 3D Sai sits on the edge of a laptop at golden hour, next to coral 3D letters that spell 5aitec" width="100%" />
+
+There's a tiny me in the world. He floats past the portal in **behind the scene**. Drive up close and he lifts off to say hi.
+
+```
+   you 🚗  ───▶  ✦ portal ✦  ───▶  ┌────────┐
+                                    │ mini me │  ← bobs. glows coral.
+                                    │ 5aitec  │     grows when you get close.
+                                    └────────┘
+```
+
+I made him with AI in one evening. My character sheet went into [Sloosh](https://sloosh.ai). Out came the still. Then the 5aitec letters, cast like coral ceramic. He's also the card you see when you share the link.
+
+---
+
 ## take a look
 
 <table>
