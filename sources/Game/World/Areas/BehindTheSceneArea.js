@@ -24,6 +24,7 @@ export class BehindTheSceneArea extends Area
 
         this.setSounds()
         this.setSlabs()
+        this.setMiniMe()
         this.setInteractivePoint()
         this.setAchievement()
     }
@@ -114,6 +115,79 @@ export class BehindTheSceneArea extends Area
         }
     }
     
+    setMiniMe()
+    {
+        // Mini me: a floating card of the 5aitec cover, hovering behind the portal
+        this.miniMe = {}
+
+        // Place it on the far side of the portal, as seen from the default camera
+        const theta = this.game.view.spherical.theta
+        const away = new THREE.Vector3(- Math.sin(theta), 0, - Math.cos(theta))
+        const side = new THREE.Vector3(away.z, 0, - away.x)
+        this.miniMe.basePosition = this.center.clone()
+            .addScaledVector(away, 3.4)
+            .addScaledVector(side, 1.6)
+        this.miniMe.basePosition.y += 1.9
+
+        // Texture
+        const miniMeTexture = new THREE.TextureLoader().load('behindTheScene/miniMe.webp')
+        miniMeTexture.colorSpace = THREE.SRGBColorSpace
+        miniMeTexture.anisotropy = 4
+
+        const width = 2.4
+        const height = width * 4 / 3
+
+        // Card
+        const card = new THREE.Mesh(
+            new THREE.PlaneGeometry(width, height),
+            new THREE.MeshBasicMaterial({ map: miniMeTexture, fog: false })
+        )
+
+        // Glowing coral frame, brighter when the car comes close
+        this.miniMe.glow = uniform(2.2)
+        const frameMaterial = new THREE.MeshBasicMaterial({ fog: false })
+        frameMaterial.outputNode = vec4(color('#ff8a78').mul(this.miniMe.glow), 1)
+        const frame = new THREE.Mesh(new THREE.PlaneGeometry(width + 0.14, height + 0.14), frameMaterial)
+        frame.position.z = - 0.01
+
+        this.miniMe.group = new THREE.Group()
+        this.miniMe.group.add(frame, card)
+        this.miniMe.group.position.copy(this.miniMe.basePosition)
+        this.game.scene.add(this.miniMe.group)
+        this.objects.hideable.push(this.miniMe.group)
+
+        this.miniMe.nearness = 0
+
+        // Debug
+        if(this.game.debug.active)
+            this.debugPanel.addBinding(this.miniMe.glow, 'value', { label: 'miniMeGlow', min: 0, max: 10, step: 0.01 })
+    }
+
+    updateMiniMe()
+    {
+        const time = this.game.ticker.elapsed
+        const group = this.miniMe.group
+
+        // How close is the car (0 far, 1 right next to it)
+        const dx = this.game.physicalVehicle.position.x - this.miniMe.basePosition.x
+        const dz = this.game.physicalVehicle.position.z - this.miniMe.basePosition.z
+        const target = THREE.MathUtils.clamp(1 - (Math.hypot(dx, dz) - 3) / 5, 0, 1)
+        this.miniMe.nearness += (target - this.miniMe.nearness) * Math.min(1, this.game.ticker.delta * 4)
+        const near = this.miniMe.nearness
+
+        // Bob, sway and face the camera like a hologram
+        group.position.copy(this.miniMe.basePosition)
+        group.position.y += Math.sin(time * 1.6) * 0.18 + near * 0.35
+        group.quaternion.copy(this.game.view.camera.quaternion)
+        group.rotateZ(Math.sin(time * 1.1) * 0.05 * (1 - near))
+        group.rotateY(Math.sin(time * 0.8) * 0.12 * (1 - near))
+
+        const scale = 1 + near * 0.12
+        group.scale.setScalar(scale)
+
+        this.miniMe.glow.value = 2.2 + near * 3.5 + Math.sin(time * 6) * 0.25 * near
+    }
+
     setInteractivePoint()
     {
         this.interactivePoint = this.game.interactivePoints.create(
@@ -157,6 +231,8 @@ export class BehindTheSceneArea extends Area
 
     update()
     {
+        this.updateMiniMe()
+
         this.vehicleRelativePosition.value.x = this.game.physicalVehicle.position.x - this.slabs.position.x
         this.vehicleRelativePosition.value.y = this.game.physicalVehicle.position.z - this.slabs.position.z
 
