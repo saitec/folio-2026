@@ -261,9 +261,11 @@ npm run cards
 # 3. rebuild the 3D letters and the career road
 node scripts/saitec-letters.mjs <original areas.glb> <original areas-compressed.glb>
 
-# 4. ship it to github pages
-npm run deploy
+# 4. push to main. github actions builds it and ships it to pages
+git push
 ```
+
+Every push and PR also builds the booking site (time mode). Grab it from the run's `time-site` artifact.
 
 `npm run cards` needs Chrome. Set `CHROME=/path/to/chrome` if it lives somewhere odd.
 
