@@ -22,9 +22,6 @@ for f in $(find ./ui -name "*.png"); do
     [ -f "${f%.png}.webp" ] && drop "$f"
 done
 
-# Draco encoders are for building models, the browser only decodes
-for f in $(find ./draco -name "*encoder*"); do drop "$f"; done
-
 # Raw audio
 for f in $(find . -name "*.wav"); do drop "$f"; done
 

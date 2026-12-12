@@ -4,6 +4,7 @@ import { Game } from './Game.js'
 import { remap, remapClamp, clamp } from './utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from './Events.js'
+import { isTimeOnly } from './utilities/timeLink.js'
 
 export class Audio
 {
@@ -264,7 +265,8 @@ export class Audio
             this.playlist.current.sound.play()
         }
 
-        if(import.meta.env.VITE_MUSIC)
+        // The booking site stays quiet: no 6 MB song before someone picks a slot (the jukebox still plays on demand)
+        if(import.meta.env.VITE_MUSIC && !isTimeOnly())
         {
             this.playlist.play()
         }

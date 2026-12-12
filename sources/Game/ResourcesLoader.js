@@ -32,8 +32,8 @@ export class ResourcesLoader
         }
         else if(_type === 'draco')
         {
+            // No decoder path: three bundles the same decoder files (byte for byte) into assets/, so static/draco/ was a second copy
             loader = new DRACOLoader()
-            loader.setDecoderPath('./draco/')
             loader.preload()
         }
         else if(_type === 'gltf')
