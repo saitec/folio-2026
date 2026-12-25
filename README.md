@@ -2,9 +2,9 @@
 
 <img src="docs/media/wake.webp" alt="A black screen, one plus flickers, the floor lights up, then the world grows around a red car and the SAITEC letters" width="100%" />
 
-# folio 2026
+# Racing Simulator
 
-**My folio is a world you drive through.**
+**A little world you race through. It is also my folio.**
 
 ### [▶ drive it now](https://saitec.github.io/folio-2026/)
 

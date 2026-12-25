@@ -1,5 +1,5 @@
 const text = `
-SAITEC'S FOLIO 2026
+RACING SIMULATOR
 
 Hey, you sneaky developer.
 Source   ⇒ https://github.com/saitec/folio-2026
