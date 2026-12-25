@@ -1,9 +1,12 @@
 import * as THREE from 'three/webgpu'
-import { pass, mrt, output, emissive, renderOutput, vec4 } from 'three/tsl'
+import { convertToTexture, pass } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
+import { traa } from 'three/addons/tsl/display/TRAANode.js'
 import { Game } from './Game.js'
-import { cheapDOF } from './Passes/cheapDOF.js'
 import { finish } from './Passes/finish.js'
+import { Lens } from './Passes/lens.js'
+import { Shading } from './Passes/shading.js'
+import { sceneMRT, updateMatrices } from './Passes/buffers.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class Rendering
@@ -75,70 +78,168 @@ export class Rendering
     setPostprocessing()
     {
         this.postProcessing = new THREE.RenderPipeline(this.renderer)
-
-        const scenePass = pass(this.game.scene, this.game.view.camera)
-        const scenePassColor = scenePass.getTextureNode('output')
-
-        this.bloomPass = bloom(scenePassColor)
-        this.bloomPass._nMips = this.game.quality.level === 0 ? 5 : 2
-        this.bloomPass.threshold.value = 1
-        this.bloomPass.strength.value = 0.25
-        this.bloomPass.smoothWidth.value = 1
-
-        this.cheapDOFPass = cheapDOF(renderOutput(scenePass))
+        this.lens = new Lens()
         this.finishPass = finish()
+        this.graphs = new Map()
 
         // Quality
         const qualityChange = (level) =>
         {
-            if(level === 0)
-            {
-                this.postProcessing.outputNode = this.finishPass.node(this.cheapDOFPass.add(this.bloomPass))
-            }
-            else if(level === 1)
-            {
-                this.postProcessing.outputNode = this.finishPass.node(scenePassColor.add(this.bloomPass))
-            }
+            if(!this.graphs.has(level))
+                this.graphs.set(level, level === 0 ? this.getHighGraph() : this.getLowGraph())
 
+            this.graph = this.graphs.get(level)
+            this.postProcessing.outputNode = this.graph.node
             this.postProcessing.needsUpdate = true
         }
         qualityChange(this.game.quality.level)
         this.game.quality.events.on('change', qualityChange)
 
-        // Debug
-        if(this.game.debug.active)
+        this.setGovernor()
+        this.setPostprocessingDebug()
+    }
+
+    getBloom(input, nMips)
+    {
+        const bloomPass = bloom(input)
+        bloomPass._nMips = nMips
+        bloomPass.threshold.value = 1.1
+        bloomPass.strength.value = 0.16
+        bloomPass.radius.value = 0.5
+        bloomPass.smoothWidth.value = 1
+        return bloomPass
+    }
+
+    /**
+     * Scene (light, motion, surface) → corners, contact shadows and reflections → anti-aliasing over time
+     * → lens (depth of field and motion blur in one) → bloom → film
+     */
+    getHighGraph()
+    {
+        const { scene, view } = this.game
+        const scenePass = pass(scene, view.camera, { samples: 0 })
+        scenePass.setMRT(sceneMRT())
+        scenePass.getTexture('surface').type = THREE.UnsignedByteType
+
+        const depth = scenePass.getTextureNode('depth'), motion = scenePass.getTextureNode('motion')
+        const shading = new Shading(scenePass)
+        const graph = { scenePass, shading, extras: true }
+
+        graph.build = () =>
         {
-            const bloomPanel = this.debugPanel.addFolder({
-                title: 'bloom',
-                expanded: false,
-            })
-
-            bloomPanel.addBinding(this.bloomPass.threshold, 'value', { label: 'threshold', min: 0, max: 2, step: 0.01 })
-            bloomPanel.addBinding(this.bloomPass.strength, 'value', { label: 'strength', min: 0, max: 3, step: 0.01 })
-            bloomPanel.addBinding(this.bloomPass.radius, 'value', { label: 'radius', min: 0, max: 1, step: 0.01 })
-            bloomPanel.addBinding(this.bloomPass.smoothWidth, 'value', { label: 'smoothWidth', min: 0, max: 1, step: 0.01 })
-
-            const finishPanel = this.debugPanel.addFolder({
-                title: 'finish',
-                expanded: false,
-            })
-
-            finishPanel.addBinding(this.finishPass.corners, 'value', { label: 'corners', min: 0, max: 1, step: 0.001 })
-            finishPanel.addBinding(this.finishPass.grain, 'value', { label: 'grain', min: 0, max: 0.2, step: 0.001 })
-
-            const blurPanel = this.debugPanel.addFolder({
-                title: 'blur',
-                expanded: true,
-            })
-
-            blurPanel.addBinding(this.cheapDOFPass.strength, 'value', { label: 'strength', min: 0, max: 4, step: 0.01 })
-            blurPanel.addBinding(this.cheapDOFPass.start, 'value', { label: 'start', min: 0, max: 0.5, step: 0.001 })
-            blurPanel.addBinding(this.cheapDOFPass.end, 'value', { label: 'end', min: 0, max: 0.5, step: 0.001 })
-            // blurPanel.addBinding(this.cheapDOFPass.size, 'value', { label: 'size', min: 1, max: 5, step: 1 })
-            // blurPanel.addBinding(this.cheapDOFPass.separation, 'value', { label: 'separation', min: 0, max: 5, step: 0.001 })
-            blurPanel.addBinding(this.cheapDOFPass.repeats, 'value', { label: 'repeats', min: 1, max: 100, step: 1 })
-            blurPanel.addBinding(this.cheapDOFPass.amount, 'value', { label: 'amount', min: 0, max: 0.02, step: 0.0001 })
+            const shaded = convertToTexture(shading.node({ occlusion: true, reflections: graph.extras }))
+            const steady = traa(shaded, depth, motion, view.camera)
+            const exposed = convertToTexture(this.lens.node(steady.getTextureNode(), depth, motion))
+            graph.bloom ??= this.getBloom(exposed, 5)
+            graph.bloom.inputNode = exposed
+            graph.node = this.finishPass.node(exposed, graph.bloom, { sharpen: true })
+            return graph
         }
+
+        return graph.build()
+    }
+
+    /** Scene → a little bloom → film. The same light and the same materials */
+    getLowGraph()
+    {
+        const scenePass = pass(this.game.scene, this.game.view.camera)
+        const color = scenePass.getTextureNode('output'), bloomPass = this.getBloom(color, 2)
+        return { scenePass, bloom: bloomPass, node: this.finishPass.node(color, bloomPass) }
+    }
+
+    /**
+     * Keeps the game fluent on weaker computers: when frames stay slow, first the resolution goes down,
+     * then reflections go. Only what helped stays, as a browser can also be slow for other reasons.
+     */
+    setGovernor()
+    {
+        this.governor = { active: true, scale: 1, step: 0, slow: 0, time: 0, frames: 0, before: 0, settle: 8 }
+        const steps = [
+            { scale: 1 },
+            { scale: 0.85 },
+            { scale: 0.7 },
+            { scale: 0.7, extras: false },
+        ]
+
+        this.governor.apply = (step) =>
+        {
+            this.governor.step = step
+            this.governor.scale = steps[step].scale
+            this.resize()
+
+            const graph = this.graphs.get(0), extras = steps[step].extras ?? true
+            if(graph && graph.extras !== extras)
+            {
+                graph.extras = extras
+                graph.build()
+                if(this.graph === graph)
+                {
+                    this.postProcessing.outputNode = graph.node
+                    this.postProcessing.needsUpdate = true
+                }
+            }
+        }
+
+        this.governor.update = (delta) =>
+        {
+            const governor = this.governor
+            if(!governor.active || delta > 0.2 || document.hidden)
+                return
+
+            // A new world and new pictures take a moment
+            if(governor.settle > 0)
+            {
+                governor.settle -= delta
+                return
+            }
+
+            governor.time += delta
+            governor.frames++
+            if(governor.time < 2.5)
+                return
+
+            const average = governor.time / governor.frames
+            governor.time = governor.frames = 0
+
+            if(governor.before)
+            {
+                // Was it any use?
+                if(average > governor.before * 0.94)
+                {
+                    governor.active = false
+                    this.governor.apply(governor.step - 1)
+                    return
+                }
+                governor.before = 0
+            }
+
+            if(average > 1 / 42 && governor.step < steps.length - 1 && (this.game.quality.level === 0 || governor.step < 2))
+            {
+                governor.before = average
+                governor.settle = 1
+                this.governor.apply(governor.step + 1)
+            }
+        }
+    }
+
+    setPostprocessingDebug()
+    {
+        if(!this.game.debug.active)
+            return
+
+        const folder = (title, bindings) =>
+        {
+            const panel = this.debugPanel.addFolder({ title, expanded: false })
+            for(const [ label, node, max ] of bindings)
+                panel.addBinding(node, 'value', { label, min: 0, max, step: max / 1000 })
+        }
+
+        const { bloom, shading } = this.graph
+        folder('bloom', [ [ 'threshold', bloom.threshold, 4 ], [ 'strength', bloom.strength, 2 ], [ 'radius', bloom.radius, 1 ] ])
+        folder('lens', [ [ 'strength', this.lens.strength, 4 ], [ 'aperture', this.lens.aperture, 0.1 ], [ 'limit', this.lens.limit, 0.05 ], [ 'motionLimit', this.lens.motionLimit, 0.1 ] ])
+        folder('finish', [ 'contrast', 'saturation', 'corners', 'grain', 'sharpness' ].map((name) => [ name, this.finishPass[name], name === 'grain' ? 0.2 : 2 ]))
+        if(shading)
+            folder('shading', [ [ 'occlusionRadius', shading.occlusionRadius, 3 ], [ 'occlusionStrength', shading.occlusionStrength, 3 ], [ 'contactLength', shading.contactLength, 2 ], [ 'contactStrength', shading.contactStrength, 1 ], [ 'reflectionStrength', shading.reflectionStrength, 1 ] ])
     }
 
     setStats()
@@ -176,12 +277,19 @@ export class Rendering
     resize()
     {
         this.renderer.setSize(this.game.viewport.width, this.game.viewport.height)
-        this.renderer.setPixelRatio(this.game.viewport.pixelRatio)
+        this.renderer.setPixelRatio(this.game.viewport.pixelRatio * this.governor.scale)
     }
 
     async render()
     {
-        // this.renderer.render(this.game.scene, this.game.view.camera)
+        const { camera, gaze } = this.game.view, delta = this.game.ticker.delta
+
+        this.governor.update(delta)
+        updateMatrices(camera)
+        this.graph.shading?.update(camera)
+        this.lens.update(camera, camera.position.distanceTo(gaze), delta)
+        this.finishPass.exposure.value = this.game.dayCycles.properties.exposure.value
+
         this.postProcessing.render()
 
         if(this.stats)

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { color, float, Fn, materialNormal, min, mix, mul, normalWorld, positionLocal, positionWorld, texture, uniform, uv, vec3, vec4 } from 'three/tsl'
+import { DETAIL, groundDetail } from '../Materials/surface.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 export class Floor
@@ -66,10 +67,30 @@ export class Floor
             return finalColor
         })()
 
+        // Sand and paving, and puddles when it rains
+        const surface = Fn(() =>
+        {
+            const sand = groundDetail(DETAIL.sand, 0.21), slabs = groundDetail(DETAIL.slabs, slabTextureFrequency)
+            const patches = texture(this.game.noises.perlin, positionWorld.xz.mul(slabNoiseFrequency)).r
+            const paved = terrainData.r.mul(patches).smoothstep(0.05, 0.5)
+            const detail = mix(sand, slabs, paved).toVar()
+
+            const puddles = texture(this.game.noises.perlin, positionWorld.xz.mul(0.071).add(0.37)).r
+                .add(paved.mul(slabs.z.sub(0.5)).mul(0.6))
+                .smoothstep(0.74, 0.54)
+                .mul(this.game.environment.wetness.smoothstep(0.25, 0.9))
+                .mul(terrainData.g.oneMinus().clamp(0, 1))
+
+            const slope = detail.xy.mul(puddles.oneMinus()).mul(this.game.environment.detailStrength).mul(0.9)
+            const roughness = mix(detail.z.mul(0.5).add(0.5), 0.05, puddles)
+            return vec4(slope.x.negate(), 1, slope.y.negate(), roughness)
+        })().toVar()
+
         // Material
         const material = new MeshDefaultMaterial({
             colorNode: colorNode,
-            normalNode: vec3(0, 1, 0),
+            normalNode: surface.xyz,
+            roughness: surface.w,
             shadowNode: terrainData.g,
             hasWater: false,
             hasLightBounce: false,

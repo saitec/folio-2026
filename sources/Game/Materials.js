@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu'
-import { positionLocal, varying, uv, max, positionWorld, float, Fn, uniform, color, mix, vec3, vec4, normalWorld, texture, vec2, time, smoothstep, luminance } from 'three/tsl'
+import { positionLocal, uniformArray, varying, uv, max, positionWorld, float, Fn, uniform, color, mix, vec3, vec4, normalWorld, texture, vec2, time, smoothstep, luminance } from 'three/tsl'
 import { Game } from './Game.js'
 import { MeshDefaultMaterial } from './Materials/MeshDefaultMaterial.js'
+import { PALETTE, SURFACES } from './Materials/surface.js'
 
 export class Materials
 {
@@ -17,6 +18,9 @@ export class Materials
                 expanded: false,
             })
         }
+
+        // Things that glow are brighter than what the light of the day falls on
+        this.glow = uniform(2.2)
 
         this.setGradient()
         this.setLuminance()
@@ -35,8 +39,19 @@ export class Materials
 
     createPalette()
     {
+        // Every colour of the palette is a material of its own
+        const properties = uniformArray(PALETTE.map((name) =>
+        {
+            const { roughness, metalness, detail, detailStrength } = SURFACES[name]
+            return new THREE.Vector4(roughness, metalness, detail, detailStrength)
+        }), 'vec4').element(uv().x.fract().mul(PALETTE.length).toInt()).toVar()
+
         const material = new MeshDefaultMaterial({
-            colorNode: texture(this.game.resources.paletteTexture).rgb
+            colorNode: texture(this.game.resources.paletteTexture).rgb,
+            roughness: properties.x,
+            metalness: properties.y,
+            detail: properties.z.round().toInt(),
+            detailStrength: properties.w
         })
         
         this.save('palette', material)
@@ -116,7 +131,7 @@ export class Materials
         const intensity = uniform(_intensity)
 
         const material = new THREE.MeshBasicNodeMaterial({ transparent: true })
-        material.colorNode = baseColor.div(luminance(baseColor)).mul(intensity)
+        material.colorNode = baseColor.div(luminance(baseColor)).mul(intensity).mul(this.glow)
         material.fog = false
         this.save(_name, material)
   
@@ -143,7 +158,7 @@ export class Materials
 
         const outputNode = Fn(() =>
         {
-            const outputColor = vec4(mixedColor.mul(intensity), 1)
+            const outputColor = vec4(mixedColor.mul(intensity).mul(this.glow), 1)
             outputColor.assign(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, outputColor))
 
             return outputColor
@@ -184,7 +199,8 @@ export class Materials
         const baseColor = mix(colorA, colorB, uv().y)
 
         const material = new MeshDefaultMaterial({
-            colorNode: baseColor
+            colorNode: baseColor,
+            surface: 'lacquer'
         })
         // material.shadowSide = THREE.BackSide
         
@@ -324,9 +340,24 @@ export class Materials
                 alphaNode = texture(baseMaterial.map).r
             }
 
+            // What it is made of
+            const surface = {
+                carRed: 'lacquer',
+                carGradient: 'lacquer',
+                carMetal: 'metal',
+                carBlack: 'rubber',
+                carGlass: 'glass',
+                black: 'rubber',
+                darkGray: 'metal',
+                box: 'paint',
+                airDancer: 'paint',
+            }[baseMaterial.name] ?? 'plaster'
+
             // Material
             const material = new MeshDefaultMaterial({
                 colorNode: baseColor,
+                surface: surface,
+                detail: baseMaterial.map ? null : SURFACES[surface].detail ?? null,
                 alphaNode: alphaNode,
                 hasCoreShadows: true,
                 hasDropShadows: true,

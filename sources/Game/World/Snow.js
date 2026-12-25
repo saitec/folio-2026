@@ -272,6 +272,8 @@ export class Snow
 
         this.material = new MeshDefaultMaterial({
             normalNode: computeNormal,
+            roughness: 0.62,
+            translucency: 0.15,
             alphaNode: deltaY.smoothstep(this.fadeEdgeLow, this.fadeEdgeHigh),
             transparent: true,
             alphaTest: 0.1
@@ -328,7 +330,7 @@ export class Snow
 
             // Normal
             const newNormal = cross(positionA.sub(positionB), positionA.sub(positionC)).normalize()
-            computeNormal.assign(modelViewMatrix.mul(vec4(newNormal, 0)))
+            computeNormal.assign(newNormal)
 
             // Push down further more in water (after calculating normal)
             const waterDrop = terrainData.b.remapClamp(this.waterDropEdgeLow, this.waterDropEdgeHigh, 0, this.waterDropAmplitude.negate())

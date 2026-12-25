@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import CameraControls from 'camera-controls'
+import { leaveStill } from './Passes/buffers.js'
 import { Game } from './Game.js'
 import { clamp, lerp, remap, smoothstep } from './utilities/maths.js'
 import { mix, uniform, vec4, Fn, positionGeometry, attribute } from 'three/tsl'
@@ -459,14 +460,14 @@ export class View
             }
 
             gsap.to(this.cinematic, { progress: 1, duration: 1.5, ease: 'power2.inOut', overwrite: true })
-            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 0, duration: 1.5, ease: 'power2.inOut', overwrite: true })
+            gsap.to(this.game.rendering.lens.strength, { value: 0, duration: 1.5, ease: 'power2.inOut', overwrite: true })
         }
 
         this.cinematic.end = () =>
         {
             this.cinematic.active = false
             gsap.to(this.cinematic, { progress: 0, duration: 1, ease: 'power2.inOut', overwrite: true })
-            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 1, duration: 1.5, ease: 'power2.inOut', overwrite: true })
+            gsap.to(this.game.rendering.lens.strength, { value: 1, duration: 1.5, ease: 'power2.inOut', overwrite: true })
         }
     }
 
@@ -543,6 +544,7 @@ export class View
         this.speedLines.geometry.setAttribute('tipness', new THREE.Float32BufferAttribute(tipnessArray, 1))
 
         this.speedLines.material = new THREE.MeshBasicNodeMaterial({ wireframe: false, depthWrite: false, depthTest: false })
+        leaveStill(this.speedLines.material)
         this.speedLines.material.vertexNode = Fn(() =>
         {
             const timeRandomness = attribute('timeRandomness')

@@ -1,4 +1,4 @@
-import { color, float, mix, positionWorld, rangeFogFactor, screenCoordinate, uniform, vec2, vec3, viewportUV } from 'three/tsl'
+import { cameraPosition, color, float, mix, positionWorld, rangeFogFactor, screenCoordinate, uniform, vec2, vec3, viewportUV } from 'three/tsl'
 import { Game } from './Game.js'
 import { isTimeOnly } from './utilities/timeLink.js'
 
@@ -19,10 +19,15 @@ export class Fog
         this.color = isTimeOnly() ? mix(this.colorA, this.colorB, 0.5) : mix(this.colorA, this.colorB, colorMix)
         this.game.scene.backgroundNode = this.color
 
+        // The air glows towards the sun
+        const { lighting } = this.game
+        const towardsSun = positionWorld.sub(cameraPosition).normalize().dot(lighting.directionUniform)
+        this.glow = uniform(0.22)
+        this.color = this.color.add(lighting.colorUniform.mul(lighting.intensityUniform).mul(towardsSun.smoothstep(-0.7, 0.6)).mul(this.glow))
+
         this.near = uniform(this.game.view.optimalArea.nearDistance)
         this.far = uniform(this.game.view.optimalArea.farDistance)
-        this.strength = rangeFogFactor(this.near, this.far)
-        // this.strength = float(1)
+        this.strength = this.getAir()
 
         // Slim booking site: fog of war. Past the ring the world melts into the night,
         // so there is nothing out there to look at (or to draw).
@@ -35,7 +40,7 @@ export class Fog
                 end: uniform(24)
             }
             const distance = positionWorld.xz.sub(this.war.center).length()
-            this.strength = rangeFogFactor(this.near, this.far).max(distance.smoothstep(this.war.start, this.war.end))
+            this.strength = this.getAir().max(distance.smoothstep(this.war.start, this.war.end))
         }
 
         this.game.ticker.events.on('tick', () =>
@@ -50,8 +55,19 @@ export class Fog
                 title: '☁️ Fog',
                 expanded: false,
             })
+            debugPanel.addBinding(this.glow, 'value', { label: 'glow', min: 0, max: 1, step: 0.01 })
+            debugPanel.addBinding(this.lowlands, 'value', { label: 'lowlands', min: 0, max: 1, step: 0.01 })
             debugPanel.addBinding(this.radialCenter, 'value', { value: 'offset', min: 0, max: 1 })
         }
+    }
+
+    /** Distance dims everything a little, and most of all what lies low */
+    getAir()
+    {
+        this.lowlands = uniform(0.45)
+        const range = rangeFogFactor(this.near, this.far)
+        const height = positionWorld.y.max(-1.5).mul(-0.4).exp().min(1.6)
+        return range.mul(mix(float(1), height, this.lowlands)).clamp(0, 1)
     }
 
     update()

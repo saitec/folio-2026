@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { attribute, clamp, color, float, Fn, fract, hash, instancedArray, instanceIndex, max, mod, normalWorld, positionGeometry, rotateUV, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl'
+import { attribute, clamp, color, float, Fn, fract, hash, instancedArray, instanceIndex, max, mod, normalWorld, positionGeometry, rotateUV, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4, cameraPosition, positionWorld } from 'three/tsl'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { lerp, remap, remapClamp } from '../utilities/maths.js'
 
@@ -158,6 +158,8 @@ export class RainLines
         this.material = new MeshDefaultMaterial({
             // side: THREE.BackSide,
             normalNode: vec3(0, 1, 0),
+            // No beam across the picture when a drop falls right in front of the lens
+            alphaNode: positionWorld.distance(cameraPosition).smoothstep(5, 16).mul(0.7),
             transparent: true,
             wireframe: false,
 

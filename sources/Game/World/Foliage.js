@@ -146,6 +146,7 @@ export class Foliage
             // shadowSide: THREE.FrontSide,
             colorNode: colorNode,
             alphaNode: alphaNode,
+            surface: 'leaf',
             hasWater: false
         })
         // this.material.instance.outputNode = vec4(colorNode, 1)

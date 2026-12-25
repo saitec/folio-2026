@@ -25,6 +25,8 @@ import { Noises } from './Noises.js'
 import { Wind } from './Wind.js'
 import { Terrain } from './Terrain.js'
 import { Explosions } from './Explosions.js'
+import { Environment } from './Environment.js'
+import { LocalLights } from './LocalLights.js'
 import { YearCycles } from './Cycles/YearCycles.js'
 import { Modals } from './Modals.js'
 import { PhysicsVehicle } from './Physics/PhysicsVehicle.js'
@@ -113,7 +115,9 @@ export class Game
             [ 'behindTheSceneStarsTexture', `behindTheScene/stars.${compressedTextureExtension}${cb}`,      compressedTextureFormat, (resource) => { resource.colorSpace = THREE.SRGBColorSpace; resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.wrapS = THREE.RepeatWrapping; resource.wrapT = THREE.RepeatWrapping; } ],
             [ 'soundTexture',               `intro/sound.${compressedTextureExtension}${cb}`,               compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.repeat.x = 0.5; } ],
             [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
-
+            [ 'skiesBuffer',                `pbr/skies.bin${cb}`,                                           'buffer' ],
+            [ 'skiesData',                  `pbr/skies.json${cb}`,                                          'json' ],
+            [ 'surfacesDetailTexture',      `pbr/detail.webp${cb}`,                                         'texture' ],
         ])
         this.options = new Options()
         this.respawns = new Respawns(isTimeLink() ? 'timeMachine' : (import.meta.env.VITE_PLAYER_SPAWN || 'landing'))
@@ -126,6 +130,8 @@ export class Game
         this.wind = new Wind()
         this.tracks = new Tracks()
         this.lighting = new Lighting()
+        this.environment = new Environment()
+        this.localLights = new LocalLights()
         this.fog = new Fog()
         this.water = new Water()
         this.materials = new Materials()

@@ -43,6 +43,9 @@ export class PoleLights
         // this.setEmissives()
         this.setFireflies()
         this.setSwitchInterval()
+
+        for(const reference of this.references)
+            this.game.localLights.add(new THREE.Vector3(reference.position.x, reference.position.y + 1.1, reference.position.z), () => this.glass.visible ? 1.6 : 0)
     }
 
     setPhysics()

@@ -503,9 +503,9 @@ export class Hummingbird
 
     lens(strength, delta)
     {
-        const pass = this.game.rendering.cheapDOFPass
+        const lens = this.game.rendering.lens
         if(!this.game.view.cinematic.active)
-            pass.strength.value += (strength - pass.strength.value) * toward(3, delta)
+            lens.strength.value += (strength - lens.strength.value) * toward(3, delta)
     }
 
     /** The light runs through its arc and never jumps: down into the storm, and through the night into a morning */

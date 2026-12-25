@@ -241,6 +241,23 @@ Drive the career zone and this plays out under your wheels.
 
 Change a file. Paint the cards. Build. Ship.
 
+### the light
+
+Every object reads the same light: the sun, and a real photographed sky for each part of the day.
+
+```
+ scene ──► corner + contact shadows ──► reflections ──► anti-aliasing over time
+                                                              │
+ screen ◄── film (tone, grade, grain) ◄── bloom ◄── lens (focus + motion blur)
+```
+
+- **materials** paint, wood, stone, metal, sand and slabs, each with its own bumps and roughness. Rain makes them wet.
+- **night** lamps, lanterns and the headlights light what is near them.
+- **slow computer?** it lowers the resolution by itself, then drops the reflections. Phones get the same light without the extra passes.
+- **tune it** open the game with `#debug`.
+
+The skies are [Poly Haven](https://polyhaven.com) HDRIs (CC0), baked with `node scripts/pbr-bake.mjs <folder with the HDRIs>`.
+
 ---
 
 ## run it yourself

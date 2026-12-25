@@ -100,6 +100,7 @@ export class Grass
         const tipness = varying(step(vertexLoopIndex, 0.5))
         const wind = varying(vec2())
         const bladePosition = varying(vec2())
+        const lean = varying(vec2())
 
         this.bladeWidth = uniform(0.1 * this.bladeWidthScale * (1 + this.surfaceOverflow * 0.5))
         this.bladeHeight = uniform(0.6 * (1 + this.surfaceOverflow * 0.5))
@@ -132,7 +133,9 @@ export class Grass
 
         this.material = new MeshDefaultMaterial({
             colorNode: this.game.terrain.colorNode(terrainData),
-            normalNode: vec3(0, 1, 0),
+            normalNode: vec3(lean.x, 1, lean.y),
+            roughness: 0.55,
+            translucency: 0.55,
             hasWater: false,
             hasLightBounce: false,
             shadowNode: tipnessShadowMix
@@ -178,6 +181,10 @@ export class Grass
             vertexPosition.addAssign(vec3(wind.x, 0, wind.y))
 
             // Hide (far above)
+            // No two blades catch the light the same way
+            const turn = attribute('heightRandomness').add(bladePosition.x.mul(7.3)).mul(37)
+            lean.assign(vec2(turn.sin(), turn.cos()).mul(0.45).add(wind.mul(1.5)).mul(tipness.mul(0.6).add(0.4)))
+
             vertexPosition.y.addAssign(hidden.mul(100))
 
             return vertexPosition
