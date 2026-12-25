@@ -2,6 +2,7 @@ import careerData from '../data/career.js'
 import * as THREE from 'three/webgpu'
 
 import { Debug } from './Debug.js'
+import { Hummingbird } from './Hummingbird/Hummingbird.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Physics } from './Physics/Physics.js'
 import { Rendering } from './Rendering.js'
@@ -203,6 +204,8 @@ export class Game
             this.title = new Title()
         // this.monitoring = new Monitoring()
         this.world.step(1)
+        if(!isTimeOnly() && !isTimeLink())
+            this.hummingbird = new Hummingbird()
         if(isTimeOnly())
             this.timeFence = new TimeFence()
         this.overlay = new Overlay()

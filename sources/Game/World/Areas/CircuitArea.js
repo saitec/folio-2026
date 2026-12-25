@@ -407,6 +407,7 @@ export class CircuitArea extends Area
 
                 // Sound
                 this.sounds.checkpoint.play(this.checkpoints.reachedCount)
+                this.events.trigger('raceGate', [ this.checkpoints.reachedCount ])
 
                 // Timings
                 this.checkpoints.timings.push(Math.round(this.timer.elapsedTime * 1000))
@@ -1248,6 +1249,8 @@ export class CircuitArea extends Area
             // Podium => Hide
             this.podium.hide()
 
+            this.events.trigger('raceReady')
+
             // Overlay > Hide
             this.game.overlay.hide(() =>
             {
@@ -1261,6 +1264,7 @@ export class CircuitArea extends Area
                     this.game.player.state = Player.STATE_DEFAULT
 
                     this.timer.start()
+                    this.events.trigger('raceGo')
                 })
 
             })
@@ -1317,6 +1321,8 @@ export class CircuitArea extends Area
         if(forced)
             this.timer.hide()
 
+        this.events.trigger('raceFinish', [ forced ])
+
         // Checkpoints
         this.checkpoints.target = null
         this.checkpoints.doorTarget.mesh.visible = false
@@ -1362,6 +1368,7 @@ export class CircuitArea extends Area
                 // Weather and day cycles
                 this.game.weather.override.end(0)
                 this.game.dayCycles.override.end(0)
+                this.events.trigger('raceLeave')
 
                 // Checkpoints
                 this.checkpoints.doorReached.mesh.visible = false

@@ -4,6 +4,18 @@ import projectsData from './projects.js'
 export default
 [
     [
+        'hummingbird',
+        'Got it home',
+        'Follow the hummingbird to five flowers and bring it back through the storm.',
+        1
+    ],
+    [
+        'hummingbirdRace',
+        'Faster than a hummingbird',
+        'Beat the bird that flies your own best run on the circuit.',
+        1
+    ],
+    [
         'landingLeave',
         'I’m going on an adventure!',
         'Get out of the landing area.',

@@ -17,6 +17,9 @@ export class Audio
 
         this.setMute()
 
+        // What can fall silent when something is about to happen: nature and music, never the car
+        this.hush = { value: 1, target: 1, groups: new Set([ 'birdTweet', 'owl', 'rooster', 'wolf', 'crickets', 'waves' ]) }
+
         this.game.ticker.events.on('tick', () =>
         {
             this.update()
@@ -729,7 +732,18 @@ export class Audio
     update()
     {
         this.globalRate = this.game.time.scale / this.game.time.defaultScale
-        this.groups.forEach((group) =>
+
+        // Hush
+        this.hush.value += (this.hush.target - this.hush.value) * Math.min(1, this.game.ticker.delta * 2.5)
+        const music = this.playlist?.current?.sound
+        if(music)
+        {
+            const volume = 0.2 * this.hush.value
+            if(Math.abs(music.volume() - volume) > 0.001)
+                music.volume(volume)
+        }
+
+        this.groups.forEach((group, name) =>
         {
             for(const item of group.items)
             {
@@ -775,8 +789,8 @@ export class Audio
                 item.howl.rate(clamp(item.rate * this.globalRate, 0.5, 4))
 
                 // Volume
-                const volume = item.volume * distanceFadeMultiplier
-                item.howl.volume(item.volume * distanceFadeMultiplier)
+                const volume = item.volume * distanceFadeMultiplier * (this.hush.groups.has(name) ? this.hush.value : 1)
+                item.howl.volume(volume)
 
                 item.howl.mute(volume < 0.01)
             }

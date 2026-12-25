@@ -21,6 +21,9 @@ class CheapDOFNode extends Node
 
 		this.repeats = uniform(25)
 		this.amount = uniform(0.003)
+
+		// 0 is sharp all over, 1 the usual blur at top and bottom, more for a longer lens
+		this.strength = uniform(1)
 	}
 
 	setup()
@@ -28,11 +31,11 @@ class CheapDOFNode extends Node
 		const outputNode = Fn( () =>
 		{
 			// Strength
-			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end)
+			const strength = uv().y.sub(0.5).abs().mul(this.strength.max(1).sqrt()).smoothstep(this.start, this.end).mul(this.strength.min(1))
 			// return vec4(vec3(strength), 1)
 
 			// Hash blur
-			const blurOutput = hashBlur(this.textureNode, strength.mul(this.amount), {
+			const blurOutput = hashBlur(this.textureNode, strength.mul(this.amount).mul(this.strength.max(1)), {
 				repeats: this.repeats,
 				premultipliedAlpha: true
 			})

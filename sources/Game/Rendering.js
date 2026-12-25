@@ -3,6 +3,7 @@ import { pass, mrt, output, emissive, renderOutput, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { Game } from './Game.js'
 import { cheapDOF } from './Passes/cheapDOF.js'
+import { finish } from './Passes/finish.js'
 import { Inspector } from 'three/addons/inspector/Inspector.js'
 
 export class Rendering
@@ -85,17 +86,18 @@ export class Rendering
         this.bloomPass.smoothWidth.value = 1
 
         this.cheapDOFPass = cheapDOF(renderOutput(scenePass))
+        this.finishPass = finish()
 
         // Quality
         const qualityChange = (level) =>
         {
             if(level === 0)
             {
-                this.postProcessing.outputNode = this.cheapDOFPass.add(this.bloomPass)
+                this.postProcessing.outputNode = this.finishPass.node(this.cheapDOFPass.add(this.bloomPass))
             }
             else if(level === 1)
             {
-                this.postProcessing.outputNode = scenePassColor.add(this.bloomPass)
+                this.postProcessing.outputNode = this.finishPass.node(scenePassColor.add(this.bloomPass))
             }
 
             this.postProcessing.needsUpdate = true
@@ -116,11 +118,20 @@ export class Rendering
             bloomPanel.addBinding(this.bloomPass.radius, 'value', { label: 'radius', min: 0, max: 1, step: 0.01 })
             bloomPanel.addBinding(this.bloomPass.smoothWidth, 'value', { label: 'smoothWidth', min: 0, max: 1, step: 0.01 })
 
+            const finishPanel = this.debugPanel.addFolder({
+                title: 'finish',
+                expanded: false,
+            })
+
+            finishPanel.addBinding(this.finishPass.corners, 'value', { label: 'corners', min: 0, max: 1, step: 0.001 })
+            finishPanel.addBinding(this.finishPass.grain, 'value', { label: 'grain', min: 0, max: 0.2, step: 0.001 })
+
             const blurPanel = this.debugPanel.addFolder({
                 title: 'blur',
                 expanded: true,
             })
 
+            blurPanel.addBinding(this.cheapDOFPass.strength, 'value', { label: 'strength', min: 0, max: 4, step: 0.01 })
             blurPanel.addBinding(this.cheapDOFPass.start, 'value', { label: 'start', min: 0, max: 0.5, step: 0.001 })
             blurPanel.addBinding(this.cheapDOFPass.end, 'value', { label: 'end', min: 0, max: 0.5, step: 0.001 })
             // blurPanel.addBinding(this.cheapDOFPass.size, 'value', { label: 'size', min: 1, max: 5, step: 1 })

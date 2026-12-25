@@ -83,6 +83,38 @@ Drive anywhere. Crash into anything. Every zone tells one part of the story.
 
 ---
 
+## follow the hummingbird
+
+<img src="docs/media/hummingbird.webp" alt="A green hummingbird drinks from a red flower next to the parked red car, and gold pollen bursts out" width="100%" />
+
+Something small sleeps in a nest next to the start. Drive up and it wakes.
+
+```
+  🪺 nest ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🤫 ──▶ ⛈ ──▶ 🪺 home
+             bridge projects career lab   social  hush    storm
+```
+
+It leads. You follow. Stop, and it drinks. Then the birds go quiet, and you have to drive it home on your roof. Gently. It falls off if you crash.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/11-storm.jpg" alt="The car in a blue storm at night with dots of gold leading the way" /></td>
+<td width="50%"><img src="docs/screenshots/12-nest.jpg" alt="Morning at the start: the bird in its nest, the car parked below" /></td>
+</tr>
+<tr>
+<td><sub><b>the way back.</b> the gold it dropped lights the road.</sub></td>
+<td><sub><b>home.</b> morning again. now it lives here.</sub></td>
+</tr>
+</table>
+
+No score. No arrow. No timer. The bird is the way, and its throat glows brighter with every flower.
+
+**On the circuit** it shows you the gates once. After that it flies *your* best run, and you race yourself.
+
+The bird, the flowers and the wing sounds come from my Hummingbird game. The route lives in `sources/data/hummingbird.js`.
+
+---
+
 ## meet mini me
 
 <img src="docs/media/mini-me.jpg" alt="A tiny 3D Sai sits on the edge of a laptop at golden hour, next to coral 3D letters that spell 5aitec" width="100%" />
