@@ -85,7 +85,7 @@ export class Title
             }
 
             
-            document.title = 'Saitec' + title.join('')
+            document.title = 'Racing Simulator' + title.join('')
         }
     }
 }
