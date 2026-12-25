@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Self-heal: a page cached from an older deploy points at script files that no longer exist. Reload once, fresh. -->
+    <script>
+        (function(){
+            var KEY='folio-heal', heal=function(){
+                try{ var last=+sessionStorage.getItem(KEY)||0; if(Date.now()-last<30000) return; sessionStorage.setItem(KEY, Date.now()) }catch(e){}
+                var u=new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.href)
+            }
+            window.__folioHeal=heal
+
+            // Privacy browsers can block storage, which throws on access. Swap in a memory store so the game still runs.
+            try{ var k='__t'; localStorage.setItem(k,k); localStorage.removeItem(k) }catch(e){
+                var mem={}, store={ getItem:function(k){ return k in mem ? mem[k] : null }, setItem:function(k,v){ mem[k]=String(v) }, removeItem:function(k){ delete mem[k] }, clear:function(){ mem={} }, key:function(i){ return Object.keys(mem)[i] || null }, get length(){ return Object.keys(mem).length } }
+                try{ Object.defineProperty(window,'localStorage',{ value:store, configurable:true }) }catch(e2){}
+                try{ Object.defineProperty(window,'sessionStorage',{ value:store, configurable:true }) }catch(e2){}
+            }
+
+            // Any crash before the world appears => tell the person, don't pretend we're still loading
+            var bootFail=function(msg){ if(!document.documentElement.classList.contains('is-preloaded') && window.__folioFail) window.__folioFail(msg) }
+            addEventListener('error', function(e){ if(e.target===window || !e.target || !e.target.tagName) bootFail(e.message) })
+            addEventListener('unhandledrejection', function(e){ var m=String(e.reason && e.reason.message || e.reason); if(!/dynamically imported module|Importing a module script failed/i.test(m)) bootFail(m) })
+            addEventListener('error', function(e){ var t=e.target; if(t && (t.tagName==='SCRIPT' || (t.tagName==='LINK' && t.rel==='stylesheet'))) heal() }, true)
+            addEventListener('vite:preloadError', heal)
+            addEventListener('unhandledrejection', function(e){ if(/dynamically imported module|Importing a module script failed/i.test(String(e.reason && e.reason.message))) heal() })
+        })()
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Racing Simulator</title>
+
+    <meta name="description" content="A little world you race through.">
+
+    <meta itemprop="name" content="Racing Simulator">
+    <meta itemprop="image" content="https://saitec.github.io/racing-sim/social/share-image.jpg?v=2">
+    <meta itemprop="description" content="A little world you race through.">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Racing Simulator">
+    <meta name="twitter:image" content="https://saitec.github.io/racing-sim/social/share-image.jpg?v=2">
+    <meta name="twitter:site" content="@5aitec">
+    <meta name="twitter:description" content="A little world you race through.">
+
+    <meta property="og:site_name" content="Saitec">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://saitec.github.io/racing-sim/">
+    <meta property="og:title" content="Racing Simulator">
+    <meta property="og:image" content="https://saitec.github.io/racing-sim/social/share-image.jpg?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A tiny 3D Sai sits on the edge of a laptop at golden hour, next to coral 3D letters that spell 5aitec">
+    <meta property="og:description" content="A little world you race through.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    
+
+    <link rel="icon" type="image/png" href="./favicons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicons/favicon.svg" loading="lazy" />
+    <link rel="shortcut icon" href="./favicons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./favicons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Racing Sim" />
+    <link rel="manifest" href="./favicons/site.webmanifest" />
+
+  <script type="module" crossorigin src="./assets/index-DANJIJSM.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
+  <link rel="modulepreload" crossorigin href="./assets/three-COBvGav0.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-BFo3zLz9.js">
+    <link rel="modulepreload" crossorigin href="./assets/rapier-D4Cu_e_9.js">
+    <link rel="preload" href="./assets/rapier_wasm3d_bg-bb0TTxsO.wasm" as="fetch" crossorigin>
+    <link rel="preload" href="./areas/areas-compressed.glb?cb=1" as="fetch" crossorigin>
+    <link rel="preload" href="./pbr/skies.bin?cb=1" as="fetch" crossorigin>
+    <link rel="preload" href="./terrain/terrain.ktx?cb=1" as="fetch" crossorigin>
+    <link rel="preload" href="./terrain/terrain-compressed.glb?cb=1" as="fetch" crossorigin>
+    <link rel="preload" href="./scenery/scenery-compressed.glb?cb=1" as="fetch" crossorigin>
+    <link rel="preload" href="./draco/draco_wasm_wrapper.js" as="fetch" crossorigin>
+    <link rel="preload" href="./draco/draco_decoder.wasm" as="fetch" crossorigin>
+    <link rel="preload" href="./basis/basis_transcoder.js" as="fetch" crossorigin>
+    <link rel="preload" href="./basis/basis_transcoder.wasm" as="fetch" crossorigin>
+    <link rel="preload" href="./pbr/detail.webp?cb=1" as="image" crossorigin>
+</head>
+<body>
+    <!-- The loading picture, see sources/loader/. vite.config.js puts it here, so that it needs no request of its own -->
+    <style>.loader{z-index:9999;background:#0b0910;position:fixed;inset:0;overflow:hidden}.loader.is-open{pointer-events:none;background:0 0}.loader canvas{width:100%;height:100%;display:block;position:absolute;inset:0}.loader .status{left:50%;bottom:calc(6vh + env(safe-area-inset-bottom));text-align:center;color:#e9ddff;text-wrap:balance;width:min(320px,86vw);font:600 14px/1.45 ui-rounded,system-ui,sans-serif;position:absolute;transform:translate(-50%)}.loader .status button{min-height:44px;font:inherit;color:#fff;cursor:pointer;background:#4b3a78;border:0;border-radius:14px;margin:12px auto 0;padding:0 22px;display:none}.loader.is-slow .status button,.loader.is-error .status button{display:inline-block}.loader.is-error canvas{opacity:.3}.loader.is-open .status{display:none}</style>
+    <div class="loader">
+        <canvas aria-hidden="true"></canvas>
+        <div class="js-loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <div class="status"><span class="js-loader-label" role="status"></span><br><button class="js-loader-retry" type="button">reload</button></div>
+    </div>
+    <script>
+function loaderScene(canvas, say, isClock, isCalm)
+{
+const RADIUS = 3.5
+const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' })
+if(!gl)
+return null
+const vertex = `#version 300 es
+void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`
+const fragment = `#version 300 es
+precision highp float;
+uniform vec2 size, camera, offset, hands;
+uniform float time, angle, slip, progress, ring, hole, fade, flash;
+uniform sampler2D digits;
+out vec4 result;
+const float PI = 3.14159265;
+const vec3 VIOLET = vec3(.56, .33, 1.), CORAL = vec3(1., .36, .33), WARM = vec3(1., .72, .46), RED = vec3(1., .05, .07);
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float box(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float segment(vec2 p, vec2 b){ return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
+float glow(float d, float w){ return w / (abs(d) + w); }
+vec2 jeep(vec3 p){
+float body = box(p - vec3(0., 0., .4), vec3(.74, .35, .15), .06);
+float cabin = box(p - vec3(-.14, 0., .66), vec3(.42 - .12 * (p.z - .6), .31, .17), .05);
+float rack = box(p - vec3(-.14, 0., .86), vec3(.34, .25, .025), .02);
+vec3 w = vec3(abs(p.x) - .46, abs(p.y) - .36, p.z - .22);
+vec2 c = vec2(length(w.xz) - .22, abs(w.y) - .09);
+float wheels = min(max(c.x, c.y), 0.) + length(max(c, 0.)) - .015;
+vec2 near = vec2(body, 0.);
+if(cabin < near.x) near = vec2(cabin, abs(p.z - .69) < .085 ? 1. : 0.);
+if(rack < near.x) near = vec2(rack, 2.);
+if(wheels < near.x) near = vec2(wheels, 2.);
+return near;
+}
+void main(){
+vec2 screen = (gl_FragCoord.xy * 2. - size) / size.y * .2217;
+float s = sin(camera.y), c = cos(camera.y);
+vec3 eye = vec3(offset, 0.) + camera.x * vec3(0., -s, c);
+vec3 ray = normalize(vec3(screen.x, s + screen.y * c, -c + screen.y * s));
+vec2 p = eye.xy - ray.xy * eye.z / ray.z;
+float pixel = camera.x * .4434 / size.y, far = length(p);
+vec2 at = ring * vec2(sin(angle), cos(angle));
+float turn = angle + slip;
+vec2 ahead = vec2(cos(turn), -sin(turn)), aside = vec2(ahead.y, -ahead.x);
+vec2 q = vec2(dot(p - at, ahead), dot(p - at, aside));
+float x = max(q.x - .72, 0.), width = .035 + .1 * x * x;
+float beam = (exp(-pow(q.y - .24, 2.) / width) + exp(-pow(q.y + .24, 2.) / width)) * smoothstep(.0, .35, x) / (.7 + .3 * x * x);
+float shadow = smoothstep(-.12, .3, length(max(abs(q) - vec2(.6, .26), 0.)));
+vec2 back = q + vec2(.9, 0.);
+float brake = .16 / (.12 + dot(back, back));
+vec3 light = WARM * beam * 1.5 + RED * brake * .5;
+float grain = hash(floor(p / .035)), coarse = hash(floor(p / .11) + 7.);
+vec2 cell = fract(mat2(.7071, .7071, -.7071, .7071) * p / 1.7 + .5) - .5;
+float cross = min(max(abs(cell.x) - .055, abs(cell.y) - .011), max(abs(cell.y) - .055, abs(cell.x) - .011)) * 1.7;
+cross = smoothstep(pixel, -pixel, cross);
+float sky = exp(-far * far * .018);
+vec3 color = vec3(.07, .05, .1) * (.3 + sky) * (.85 + .3 * coarse);
+color += light * (.2 + .22 * grain + .25 * step(.965, coarse)) * shadow;
+color += cross * (VIOLET * .32 * (.25 + sky) + light * .7);
+color *= mix(.35, 1., shadow);
+float d = far - ring, around = mod(atan(p.x, p.y) + 2. * PI, 2. * PI);
+float head = progress * 2. * PI, lit = smoothstep(.02, -.02, around - head) * step(.001, progress);
+float line = smoothstep(.035 + pixel, .035 - pixel, abs(d));
+vec3 tint = mix(VIOLET, CORAL, clamp(around / (2. * PI), 0., 1.));
+color += line * mix(VIOLET * .16, tint * 2.4, lit) + lit * tint * (pow(glow(d, .05), 1.6) * .8 + .05 * exp(-abs(d) * 1.8));
+vec2 tip = p - ring * vec2(sin(head), cos(head));
+color += tint * .035 / (.02 + dot(tip, tip)) * step(.001, progress) * (1. - flash);
+float behind = mod(angle - around + 4. * PI, 2. * PI), trail = exp(-behind * .85) * smoothstep(0., .12, behind);
+color += RED * trail * (pow(glow(d - .25, .022), 1.35) + pow(glow(d + .25, .022), 1.35)) * 1.5;
+#ifdef CLOCK
+float hour = (fract(around / (2. * PI) * 12. + .5) - .5) / 12. * 2. * PI * far;
+float index = floor(around / (2. * PI) * 12. + .5), quarter = step(mod(index, 3.), .5);
+float mark = max(abs(hour) - mix(.022, .045, quarter), abs(far - 2.72) - mix(.09, .2, quarter));
+float passed = smoothstep(-.02, .02, progress * 12. - index);
+color += smoothstep(pixel, -pixel, mark) * (mix(VIOLET * .5, vec3(1.5, 1.25, 1.2), passed) + light);
+float hourHand = segment(p, 1.25 * vec2(sin(hands.x), cos(hands.x))), minuteHand = segment(p, 2.05 * vec2(sin(hands.y), cos(hands.y)));
+color += vec3(1.5, 1.3, 1.25) * smoothstep(pixel, -pixel, hourHand - .07) + CORAL * 2. * smoothstep(pixel, -pixel, minuteHand - .04);
+color += (CORAL * glow(minuteHand, .03) + VIOLET * glow(hourHand, .04)) * .3;
+#else
+vec2 tile = vec2(p.x, d);
+if(p.y > 0. && abs(tile.x) < .24 && abs(tile.y) < .64){
+float check = mod(floor(tile.x / .16) + floor(tile.y / .16), 2.);
+color += check * (vec3(.13, .12, .16) + light * .8) * shadow;
+}
+if(abs(p.x) < 1.8 && abs(p.y) < 1.2){
+float paint = texture(digits, vec2(p.x / 3.6 + .5, .5 - p.y / 2.4)).r;
+color = mix(color, vec3(.95, .88, 1.) * (.6 + .25 * grain) + light * .9, paint * .92);
+}
+#endif
+float solid = 0.;
+vec3 center = vec3(at, .45);
+float along = dot(center - eye, ray);
+if(length(eye + ray * along - center) < 1.1){
+vec3 o = eye - vec3(at, 0.);
+o = vec3(dot(o.xy, ahead), dot(o.xy, aside), o.z);
+vec3 r = vec3(dot(ray.xy, ahead), dot(ray.xy, aside), ray.z);
+float t = along - 1.1; vec2 hit = vec2(1.);
+for(int i = 0; i < 40; i++){ hit = jeep(o + r * t); if(hit.x < .004 || t > along + 1.1) break; t += hit.x * .9; }
+if(hit.x < .02){
+vec3 h = o + r * t; vec2 e = vec2(.006, -.006);
+vec3 n = normalize(e.xyy * jeep(h + e.xyy).x + e.yyx * jeep(h + e.yyx).x + e.yxy * jeep(h + e.yxy).x + e.xxx * jeep(h + e.xxx).x);
+vec3 base = hit.y < .5 ? vec3(.78, .07, .1) : hit.y < 1.5 ? vec3(.03, .03, .06) : vec3(.05, .045, .06);
+float edge = pow(1. - max(dot(n, -r), 0.), 3.);
+vec3 inward = vec3(0., dot(-normalize(at), aside), 0.);
+vec3 paint = base * (.1 + .8 * max(n.z, 0.) + .3 * max(-n.y, 0.)) + (VIOLET * .5 + base * .3) * edge;
+paint += (hit.y > .5 && hit.y < 1.5 ? 1. : .25) * VIOLET * pow(max(dot(reflect(r, n), normalize(vec3(.3, .4, .8))), 0.), 18.);
+paint += tint * .25 * max(dot(n, inward), 0.) * base * 4.;
+float lamp = step(abs(abs(h.y) - .24), .075) * step(abs(h.z - .42), .055);
+paint += lamp * (step(.7, h.x) * WARM * 5. + step(h.x, -.7) * RED * 5.);
+float top = step(abs(h.z - .86), .06) * step(.18, h.x) * step(abs(fract(h.y * 6.) - .5), .3);
+paint += top * step(hit.y, 2.5) * step(1.5, hit.y) * WARM * 2.;
+color = paint; solid = 1.;
+}
+}
+vec2 lampAt = q - vec2(.8, 0.);
+color += WARM * .012 / (.02 + dot(lampAt, lampAt) * .6) * (1. - solid);
+color *= fade * (1. + flash * .8);
+color = 1. - exp(-color * 1.55);
+color = pow(color, vec3(.86));
+color += (hash(gl_FragCoord.xy + fract(time) * 61.) - .5) / 160.;
+float cover = hole > 0. ? max(smoothstep(hole - pixel * 2., hole + pixel * 2., far), solid) : 1.;
+float rim = hole > 0. ? exp(-abs(far - hole) * 5.) * flash : 0.;
+result = vec4(max(color, 0.) * cover + mix(CORAL, WARM, .4) * rim * (1. - solid), min(cover + rim * .6, 1.));
+}`
+const program = gl.createProgram()
+for(const [ type, source ] of [ [ gl.VERTEX_SHADER, vertex ], [ gl.FRAGMENT_SHADER, isClock ? fragment.replace('precision', '#define CLOCK\nprecision') : fragment ] ])
+{
+const shader = gl.createShader(type)
+gl.shaderSource(shader, source)
+gl.compileShader(shader)
+gl.attachShader(program, shader)
+}
+gl.linkProgram(program)
+if(!gl.getProgramParameter(program, gl.LINK_STATUS))
+{
+say({ log: gl.getShaderInfoLog(gl.getAttachedShaders(program)[1]) || gl.getProgramInfoLog(program) })
+return null
+}
+gl.useProgram(program)
+gl.bindVertexArray(gl.createVertexArray())
+const at = {}
+for(const name of [ 'size', 'camera', 'offset', 'hands', 'time', 'angle', 'slip', 'progress', 'ring', 'hole', 'fade', 'flash' ])
+at[name] = gl.getUniformLocation(program, name)
+let number = -1, paper = null
+if(!isClock)
+{
+paper = (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(384, 256) : Object.assign(document.createElement('canvas'), { width: 384, height: 256 })).getContext('2d')
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+}
+const write = (value) =>
+{
+if(!paper || value === number)
+return
+number = value
+paper.fillStyle = '#000'
+paper.fillRect(0, 0, 384, 256)
+paper.fillStyle = '#fff'
+paper.font = '900 196px "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, "Segoe UI", Roboto, Arial, sans-serif'
+paper.textAlign = 'center'
+paper.textBaseline = 'middle'
+paper.fillText(value, 192, 138, 372)
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper.canvas)
+}
+const state = {
+width: 1, height: 1, ratio: 1, scale: 1,
+goal: 0, shown: 0, angle: -0.9, speed: 0, time: 0, last: 0, slow: 0,
+opened: -1, done: false, target: null, camera: null, hands: [ 0, 0 ]
+}
+const place = () => ({ radius: 15 + (15 + 9 * (Math.max(1, 16 / 9 / (state.width / state.height)) - 1)) * 0.55, phi: Math.PI * 0.31, x: 0, y: 0 })
+const draw = (now) =>
+{
+if(state.done)
+return
+const gap = Math.min((now - state.last) / 1000 || 0, 0.25), delta = Math.min(gap, 0.05)
+state.last = now
+state.time += delta
+frame(draw)
+state.slow = Math.max(0, state.slow + (gap > 0.03 ? 1 : -0.5))
+if(state.slow > 12 && state.scale > 0.5)
+{
+state.scale *= 0.75
+state.slow = 0
+}
+const goal = Math.max(state.goal, Math.min(state.goal + 0.05, 0.99) * (1 - Math.exp(-state.time * 0.9)))
+state.shown += (goal - state.shown) * (1 - Math.exp(-delta * (state.opened >= 0 ? 14 : 3.2)))
+write(Math.min(100, Math.round(state.shown * 100)))
+const pace = isCalm ? 0.25 : 1.25 + 0.35 * Math.sin(state.time * 0.8)
+state.speed += (pace - state.speed) * (1 - Math.exp(-delta * 1.6))
+state.angle += state.speed * delta
+const wanted = state.target || place()
+state.camera = state.camera || { ...wanted, radius: wanted.radius * 1.12 }
+for(const key in wanted)
+state.camera[key] += (wanted[key] - state.camera[key]) * (1 - Math.exp(-delta * (state.target ? 9 : 1.2)))
+let ring = RADIUS, hole = 0, flash = 0, fade = 0.3 + 0.7 * Math.min(1, state.time / 0.45)
+if(state.opened >= 0)
+{
+state.opened += delta
+const t = Math.min(state.opened / (isCalm ? 0.6 : 1.5), 1)
+if(isCalm)
+canvas.fadeOut = 1 - t
+else
+{
+const inside = Math.min(Math.max((t - 0.12) / 0.26, 0), 1), outside = Math.max((t - 0.26) / 0.74, 0)
+ring = RADIUS + 34 * Math.pow(outside, 2.4)
+hole = inside < 1 ? (RADIUS - 0.04) * (1 - Math.pow(1 - inside, 3)) : ring
+flash = Math.min(t / 0.12, 1)
+state.angle += delta * 1.6
+}
+if(t >= 1)
+{
+state.done = true
+gl.clear(gl.COLOR_BUFFER_BIT)
+say({ done: true })
+const lose = gl.getExtension('WEBGL_lose_context')
+lose && lose.loseContext()
+return
+}
+if(isCalm)
+fade *= 1 - t
+}
+const width = Math.max(1, Math.round(state.width * state.ratio * state.scale)), height = Math.max(1, Math.round(state.height * state.ratio * state.scale))
+if(canvas.width !== width || canvas.height !== height)
+{
+canvas.width = width
+canvas.height = height
+}
+gl.viewport(0, 0, width, height)
+gl.uniform2f(at.size, width, height)
+gl.uniform2f(at.camera, state.camera.radius, state.camera.phi)
+gl.uniform2f(at.offset, state.camera.x, state.camera.y)
+gl.uniform2f(at.hands, state.hands[0], state.hands[1])
+gl.uniform1f(at.time, state.time)
+gl.uniform1f(at.angle, state.angle % (Math.PI * 2))
+gl.uniform1f(at.slip, 0.16 + 0.05 * Math.sin(state.time * 1.7))
+gl.uniform1f(at.progress, state.shown)
+gl.uniform1f(at.ring, ring)
+gl.uniform1f(at.hole, hole)
+gl.uniform1f(at.fade, fade)
+gl.uniform1f(at.flash, flash)
+gl.drawArrays(gl.TRIANGLES, 0, 3)
+}
+const frame = (callback) => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(callback) : setTimeout(() => callback(performance.now()), 16)
+let isRunning = false
+return (message) =>
+{
+if(message.open)
+{
+state.goal = 1
+state.opened = Math.max(state.opened, 0)
+}
+else
+Object.assign(state, message)
+if(!isRunning)
+{
+isRunning = true
+frame(draw)
+}
+}
+}
+(function()
+{
+var root = document.documentElement, element = document.querySelector('.loader'), canvas = element.querySelector('canvas')
+var label = element.querySelector('.js-loader-label'), bar = element.querySelector('.js-loader-bar')
+var isClock = false || /^time\./.test(location.hostname), isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
+var send = null, failed = false, opened = false, value = 0, changed = performance.now(), whenOpen = null
+var end = function()
+{
+if(element)
+element.remove()
+element = null
+if(worker)
+worker.terminate()
+worker = null
+}
+var hear = function(message)
+{
+if(message.done)
+end()
+if(message.log)
+console.warn('Loader >', message.log)
+}
+var worker = null
+try
+{
+var offscreen = canvas.transferControlToOffscreen()
+worker = new Worker(URL.createObjectURL(new Blob([ '(' + (function(scene)
+{
+var receive = null
+onmessage = function(event)
+{
+if(event.data.canvas)
+receive = scene(event.data.canvas, function(message){ postMessage(message) }, event.data.isClock, event.data.isCalm)
+else if(receive)
+receive(event.data)
+}
+}).toString() + ')(' + loaderScene.toString() + ')' ], { type: 'text/javascript' })))
+worker.onmessage = function(event){ hear(event.data) }
+worker.postMessage({ canvas: offscreen, isClock: isClock, isCalm: isCalm }, [ offscreen ])
+send = function(message){ if(worker) worker.postMessage(message) }
+}
+catch(error)
+{
+if(offscreen)
+{
+var fresh = document.createElement('canvas')
+canvas.replaceWith(fresh)
+canvas = fresh
+}
+worker = null
+try{ send = loaderScene(canvas, hear, isClock, isCalm) }catch(error2){}
+}
+send = send || function(){}
+var measure = function(){ send({ width: innerWidth, height: innerHeight, ratio: Math.min(devicePixelRatio || 1, 1.5) }) }
+if(isClock)
+{
+var minutes = (Date.now() / 60000 + 330) % 720
+send({ hands: [ minutes / 720 * 2 * Math.PI, minutes % 60 / 60 * 2 * Math.PI ] })
+}
+measure()
+addEventListener('resize', measure)
+var reload = function(){ var url = new URL(location.href); url.searchParams.set('v', Date.now()); location.replace(url.href) }
+element.querySelector('.js-loader-retry').addEventListener('click', reload)
+window.__folioFail = function(message)
+{
+if(failed || opened) return
+failed = true
+element.classList.add('is-error')
+label.textContent = /webgl|getContext|getSupportedExtensions|this\.gl|adapter|gpu/i.test(String(message))
+? 'your browser blocked 3D graphics. turn on hardware acceleration, or open this in Chrome, Safari or Edge'
+: 'something broke while loading. reload to try again'
+}
+try{ if(!navigator.gpu && !document.createElement('canvas').getContext('webgl2')) window.__folioFail('webgl unavailable') }catch(error){}
+window.__loader = {
+progress: function(progress)
+{
+if(progress <= value) return
+value = progress
+changed = performance.now()
+bar.setAttribute('aria-valuenow', Math.round(value * 100))
+send({ goal: value })
+},
+camera: function(target){ send({ target: target }) },
+open: function()
+{
+if(opened || !element) return
+opened = true
+clearInterval(watch)
+element.classList.add('is-open')
+send({ open: true })
+setTimeout(end, 4000)
+}
+}
+var watch = setInterval(function()
+{
+if(value < 0.24)
+window.__loader.progress(Math.min(performance.getEntriesByType('resource').filter(function(entry){ return /\.(js|wasm)\b/.test(entry.name) }).length * 0.03, 0.24))
+if(failed) return
+var isStuck = performance.now() - changed > 15000
+element.classList.toggle('is-slow', isStuck)
+label.textContent = isStuck ? 'slow network, still trying' : ''
+}, 250)
+})()
+</script>
+
+
+    <div class="js-fonts-loader fonts-loader">
+        <div class="font nunito" data-font="400 20px Nunito"> </div>
+        <div class="font amatic-sc" data-font="700 20px 'Amatic SC'"> </div>
+        <div class="font pally" data-font="500 20px Pally-Medium"> </div>
+    </div>
+    
+    <link rel="stylesheet" crossorigin href="./assets/index-C4RslMsK.css">
+    <div class="game">
+
+        <canvas class="js-canvas"></canvas>
+
+        <!-- Touch buttons -->
+        <div class="js-touch-buttons touch-buttons">
+            <div class="js-overlay overlay"></div>
+            <div class="list">
+                <button data-name="interact" class="js-button interact">Interact</button>
+                <button data-name="unstuck" class="js-button unstuck">Unstuck</button>
+                <button data-name="previous" class="js-button previous"></button>
+                <button data-name="next" class="js-button next"></button>
+                <button data-name="open" class="js-button open"></button>
+                <button data-name="close" class="js-button close"></button>
+            </div>
+        </div>
+
+        <!-- How to drive, until one does -->
+        <p class="js-drive-hint drive-hint"></p>
+
+        <!-- Menu trigger -->
+        <button class="js-bt-cta bt-cta" type="button">📅 book time</button>
+
+        <button class="js-menu-trigger menu-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <div class="icon">
+                        <div class="line"></div>
+                        <div class="line"></div>
+                        <div class="line"></div>
+                    </div>
+                </div>
+            </div>
+        </button>
+
+        <!-- Map trigger -->
+        <button class="js-map-trigger map-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <img class="map-icon" src="ui/map.svg" loading="lazy">
+                </div>
+            </div>
+        </button>
+
+        <!-- Menu -->
+        <div class="js-menu menu">
+
+            <div class="inner">
+
+                <button class="js-close close">
+                    <div class="button-inner">
+                        <div class="icon-container">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="js-navigation navigation">
+
+                    <!-- Intro -->
+                    <button class="js-navigation-item item" data-name="home">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/home.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Intro -->
+                    <button class="js-navigation-item item" data-name="options">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/gear.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Controls -->
+                    <button class="js-navigation-item item" data-name="controls">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/controls/gamepad.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Achievements -->
+                    <button class="js-navigation-item item" data-name="achievements">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/medal.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Circuit -->
+                    <button class="js-navigation-item item" data-name="circuit">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/wheel.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Behind the scene -->
+                    <button class="js-navigation-item item" data-name="behindTheScene">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/question.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="container">
+
+                    <div class="previews js-previews">
+
+                        <!-- Intro -->
+                        <div class="js-preview preview home-preview">
+                            <img class="background" src="ui/previews/home.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Options -->
+                        <div class="js-preview preview options-preview">
+                            <img class="background" src="ui/previews/options.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="js-preview preview controls-preview">
+                            <img class="background" src="ui/previews/controls.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="js-preview preview achievements-preview">
+                            <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Circuit -->
+                        <div class="js-preview preview circuit-preview">
+                            <img class="background" src="ui/previews/circuit.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Behind the scene -->
+                        <div class="js-preview preview behindTheScene-preview">
+                            <img class="background" src="ui/previews/behindTheScene.webp" loading="lazy" draggable="false">
+                        </div>
+
+                    </div>
+
+                    <div class="contents js-contents">
+                        <!-- Intro -->
+                        <div class="js-content content home-content">
+                            <div class="content-inner">
+                                <div class="title">Saitec's Home</div>
+                                <p class="text">Hey, I'm <strong>Sai</strong>.</p>
+                                <p class="text">I build where <strong>AI meets AR</strong>. Twelve years of starting companies. Four of them acquired.</p>
+                                <p class="text">Today I run <strong>ShopOS</strong>, an AI roll-up for creative studios. I also contribute to <strong>SeeIt AI</strong> and invest through <strong>Spuddish</strong>.</p>
+                                <p class="text">Drive around. The career road, the projects and the lab are all mine. And don't break anything!</p>
+                            </div>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="js-content content options-content">
+                            <div class="content-inner">
+                                <div class="title">Options</div>
+                                <table class="options">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                Audio 
+                                            </td>
+                                            <td>
+                                                <button class="js-audio-toggle audio-toggle button is-small has-tooltip">
+                                                    <div class="tooltip">Toggles sound</div>
+                                                    <img class="icon icon-audio audio-on" src="ui/audio/audioOn.svg" loading="lazy">
+                                                    <img class="icon icon-audio audio-off" src="ui/audio/audioOff.svg" loading="lazy">
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Quality 
+                                            </td>
+                                            <td>
+                                                <button class="js-quality-toggle quality-toggle button is-small has-tooltip">
+                                                    <div class="tooltip">Toggles some effects</div>
+                                                    <span>Low</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                I'm stuck!
+                                            </td>
+                                            <td>
+                                                <button class="js-respawn button is-small has-tooltip">
+                                                    <div class="tooltip">Teleports you to the closest respawn</div>
+                                                    Respawn
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Reset
+                                            </td>
+                                            <td>
+                                                <button class="js-reset button is-small has-tooltip">
+                                                    <div class="tooltip">Resets every object</div>
+                                                    Reset
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Renderer
+                                            </td>
+                                            <td>
+                                                <button class="js-renderer button is-small is-disabled is-success has-tooltip">
+                                                    <div class="js-tooltip tooltip">Best for performance</div>
+                                                    <span>WebGPU</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="js-content content controls-content">
+                            <div class="content-inner">
+                                <div class="js-tabs tabs">
+                                    <div class="js-tabs-navigation tabs-navigation">
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="mouse-keyboard">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-mouse-keyboard"></span>
+                                            </span>
+                                            <span class="label">Mouse Keyboard</span>
+                                        </button>
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="touch">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-touch"></span>
+                                            </span>
+                                            <span class="label">Mobile Tablet</span>
+                                        </button>
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="gamepad">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-gamepad"></span>
+                                            </span>
+                                            <span class="label">Gamepad</span>
+                                        </button>
+                                    </div>
+                                    <div class="js-tabs-content text text-small tabs-content">
+
+                                        <!-- Mouse / Keyboard -->
+                                        <div class="js-tabs-content-item tabs-content-item mouse-keyboard" data-tabs-name="mouse-keyboard" data-tabs-default>
+                                            <div class="js-tabs-content-inner list">
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><span class="key">WASD</span> or <span class="key">ARROWS</span></td>
+                                                            <td>Move around</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">SHIFT</span></td>
+                                                            <td>Boost</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">CTRL LEFT</span> or <span class="key">B</span></td>
+                                                            <td>Brake</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">SPACE</span></td>
+                                                            <td>Jump</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">ENTER</span></td>
+                                                            <td>Interact</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">M</span></td>
+                                                            <td>Map</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">L</span></td>
+                                                            <td>Mute</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">R</span></td>
+                                                            <td>Respawn</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">NUM KEYS</span>/<span class="key">NUM PAD</span></td>
+                                                            <td>Activate hydraulics</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">LEFT CLICK (DRAG)</span></td>
+                                                            <td>Move camera</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">H</span></td>
+                                                            <td>Honk</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Mobile / Tablet -->
+                                        <div class="js-tabs-content-item tabs-content-item touch" data-tabs-name="touch">
+                                            <div class="js-tabs-content-inner list">
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><span class="key">One finger</span></td>
+                                                            <td>Move the car</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Two fingers</span></td>
+                                                            <td>Move camera / zoom</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Tap (on the car)</span></td>
+                                                            <td>Jump</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Gamepad -->
+                                        <div class="js-tabs-content-item tabs-content-item gamepad" data-tabs-name="gamepad">
+                                            <div class="js-tabs-content-inner list">
+                                            
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">B</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon circle"></span>
+                                                            </td>
+                                                            <td>Boost</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">Y</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon triangle"></span>
+                                                            </td>
+                                                            <td>Jump</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">X</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon square"></span>
+                                                            </td>
+                                                            <td>Brake</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">A</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon cross"></span>
+                                                            </td>
+                                                            <td>Interact / Exit</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">LT</span>
+                                                                <span class="is-gamepad-button is-playstation key">L2</span>
+                                                            </td>
+                                                            <td>Accelerate</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">RT</span>
+                                                                <span class="is-gamepad-button is-playstation key">R2</span>
+                                                            </td>
+                                                            <td>Backward accelerate</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">LB / RB</span>
+                                                                <span class="is-gamepad-button is-playstation key">L1 / R1</span>
+                                                            </td>
+                                                            <td>Hydraulics</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Joystick Left</span></td>
+                                                            <td>Turn wheels</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Joystick Left (press)</span></td>
+                                                            <td>Honk</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Joystick Right</span></td>
+                                                            <td>Move camera</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Joystick Right (press)</span></td>
+                                                            <td>Zoom in/out</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Select</span></td>
+                                                            <td>Reset</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Start</span></td>
+                                                            <td>Pause</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="js-content content achievements-content">
+                            <div class="content-inner">
+                                <div class="title">Achievements</div>
+                                <div class="js-global-progress global-progress">
+                                    <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
+                                    <span class="js-time time">2h 30min 15s</span>
+                                </div>
+                                <div class="rewards-container">
+                                    <div class="title">Rewards</div>
+                                    <div class="rewards">
+                                        <button class="js-reward reward has-tooltip" data-name="red" data-default>
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/red.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="orange">
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/orange.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="white">
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/white.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="black">
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/black.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="flames">
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/flames.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="abyssal">
+                                            <div class="js-tooltip tooltip">Unlock at <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/abyssal.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="js-items items"></div>
+
+                                <div class="horizontal-group">
+                                
+                                    <button class="js-button-reset button button-reset">
+                                        Reset achievements
+                                    </button>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Circuit -->
+                        <div class="js-content content circuit-content">
+                            <div class="content-inner">
+                                <div class="title">Circuit</div>
+                                
+
+                                <div class="js-leaderboard-container leaderboard-container has-no-score">
+                                    <div class="no-score">No runs yet. Finish a lap to set your first time.</div>
+                                    <table class="js-leaderboard leaderboard">
+                                        <tbody>
+                                        </tbody>
+                                    
+                                    </table>
+
+                                    <p class="reset">Your best 10 runs, saved in this browser.</p>
+
+                                </div>
+
+                                <div class="js-racing-buttons racing-buttons horizontal-group">
+                                
+                                    <button class="js-button-restart button">
+                                        <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
+                                        </svg>
+                                        Restart
+                                    </button>
+                                
+                                    <button class="js-button-end button">
+                                        <svg class="icon icon-flag" class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="#ffffff"/>
+                                        </svg>
+                                        End
+                                    </button>
+                                
+                                    <button class="js-button-controls button">
+                                        <svg class="icon icon-controller" width="34" height="22" viewBox="0 0 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M24.9901 0C27.2187 0 29.1912 1.98468 30.0877 3.96582C30.9844 5.94795 33.3919 15.0915 33.9373 17.4551C34.4824 19.8185 30.7556 22.1815 26.5741 22.1816C24.3923 19.6363 22.2847 16.7432 19.8465 15H14.2235C11.7707 16.7432 9.6507 19.6363 7.4559 22.1816C3.24927 22.1816 -0.494655 19.8185 0.053558 17.4551C0.602246 15.0917 3.02451 5.94816 3.9266 3.96582C4.82847 1.98469 6.81257 0.000114396 9.05453 0H24.9901ZM8.85532 2.01074C8.38039 2.06286 7.8363 2.30078 7.27133 2.77344C6.62835 3.31144 6.08313 4.05636 5.74692 4.79492C5.3762 5.61 4.5895 8.20768 3.78403 11.1035C3.19639 13.2162 2.63705 15.345 2.28207 16.7588L2.0018 17.9072C1.9553 18.1081 1.96994 18.5603 2.69711 19.124C3.29365 19.5864 5.2646 20.0018 6.56332 20.1357C6.88401 19.7496 7.20912 19.3522 7.54086 18.9434C8.08227 18.2761 8.64694 17.5798 9.22153 16.9062C10.36 15.5716 11.6783 14.3885 13.1112 13.3701L13.6307 13H20.534L21.0555 13.373C22.4808 14.3921 23.7002 15.5757 24.8319 16.9102C25.4031 17.5837 25.9636 18.2811 26.5018 18.9482C26.83 19.3551 27.1523 19.7504 27.4696 20.1348C28.7512 20 30.7095 19.5872 31.2987 19.1279C32.0175 18.5673 32.0359 18.1133 31.9881 17.9053L31.7098 16.7559C31.3569 15.3419 30.8007 13.2132 30.2166 11.1006C29.4159 8.20421 28.6341 5.60492 28.2655 4.79004C27.9309 4.05089 27.3888 3.30754 26.7508 2.77051C26.1096 2.23085 25.4989 2 24.9901 2H9.05453L8.85532 2.01074ZM12.0096 7H14.0096V9H12.0096V11H10.0096V9H8.00961V7H10.0096V5H12.0096V7ZM24.0096 11H22.0096V9H24.0096V11ZM22.0096 9H20.0096V7H22.0096V9ZM26.0096 9H24.0096V7H26.0096V9ZM24.0096 7H22.0096V5H24.0096V7Z" fill="#ffffff"/>
+                                        </svg>
+                                        Controls
+                                    </button>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Behind the scene -->
+                        <div class="js-content content behindTheScene-content">
+                            <div class="content-inner">
+                                <div class="title">Behind the scene</div>
+                                <p class="text">
+                                    This is my little world. Drive around, crash into things and read my journey on the road.
+                                </p>
+
+                                <h2 class="title">Meet mini me</h2>
+                                <div class="mini-me">
+                                    <img src="behindTheScene/miniMeStill.webp" alt="A tiny 3D Sai sits on the edge of a laptop at golden hour, coffee and glasses beside him" loading="lazy" draggable="false">
+                                </div>
+                                <p class="text">
+                                    That little guy floating past the portal? That's me. He lives on my laptop. Coffee in reach, glasses on the desk. Pretty much my whole day.
+                                </p>
+                                <p class="text">
+                                    I made him with AI in one evening. My character sheet went into <a href="https://sloosh.ai" target="_blank" rel="noreferrer">Sloosh</a>. Out came the still. Then the 5aitec letters, cast like coral ceramic. Drive up close and he lifts off to say hi.
+                                </p>
+
+                                <h2 class="title">How it's made</h2>
+                                <p class="text">
+                                    The letters, the career road, the projects and the lab are all mine.
+                                    <br />The source is open on <a href="https://github.com/saitec/racing-sim" target="_blank" rel="noreferrer">GitHub</a>. Remix it, make it yours.
+                                </p>
+
+                                <h2 class="title">Three.js</h2>
+                                <p class="text">
+                                    <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> renders this 3D world. It was created by <strong>mr.doob</strong> and hundreds of developers.
+                                </p>
+
+                                <h2 class="title">Music</h2>
+                                <p class="text">
+                                    The music is by Kounine (<a href="https://linktr.ee/Kounine" target="_blank" rel="noreferrer">Linktree</a>), under the <a href="https://choosealicense.com/licenses/cc0-1.0/" target="_blank" rel="noreferrer">CC0 license</a>.
+                                </p>
+
+                                <h2 class="title">Some more links</h2>
+                                <ul class="text">
+                                    <li>Physics library ⇒ <a href="https://rapier.rs" target="_blank" rel="noreferrer">Rapier</a></li>
+                                    <li>Audio library ⇒ <a href="https://howlerjs.com" target="_blank" rel="noreferrer">Howler.js</a></li>
+                                    <li>Fonts ⇒ <a href="https://fonts.google.com/specimen/Amatic+SC" target="_blank" rel="noreferrer">Amatic SC</a> & <a href="https://fonts.google.com/specimen/Nunito?query=Nunito" target="_blank" rel="noreferrer">Nunito</a></li>
+                                </ul>
+
+                                <p class="text text-faded text-align-right">
+                                    — Sai
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Modals -->
+        <div class="js-modals modals">
+
+            <!-- Circuit end -->
+            <div class="js-modal modal circuit-end" data-name="circuit-end">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="your-time">
+                            Your time
+                            <br /><span class="js-time value">00:00:000</span>
+                        </div>
+
+
+                        <p class="top-10 text">That one made your top 10.</p>
+
+                        <p class="not-top-10 text">
+                            Not a personal best this time. Go again.
+                        </p>
+
+                        <p class="js-bird bird text"></p>
+
+                        <div class="horizontal-group">
+                        
+                            <button class="js-button-restart button">
+                                <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
+                                </svg>
+                                Restart
+                            </button>
+
+                        </div>
+                    
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book time: one pane -->
+            <div class="js-modal modal book-time" data-name="book-time" data-state="book" role="dialog" aria-label="Book time with Sai">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close bt-x" aria-label="Close">✕</button>
+
+                        <!-- Book -->
+                        <div class="bt-view is-book">
+                            <div class="bt-side">
+                                <div class="bt-hero">
+                                    <button class="js-bt-badge bt-badge" type="button" aria-label="Sai's face. Tap me."><img src="time/stickers/expr-3.webp" alt="" draggable="false"></button>
+                                    <span class="js-bt-mood bt-mood">tap my face</span>
+                                </div>
+                                <div class="bt-hello">
+                                    <h2 class="bt-title">Book time with Sai</h2>
+                                    <p class="bt-sub">Pick a slot. I'll show up. Probably in these glasses.</p>
+                                </div>
+
+                                <div class="bt-clocks">
+                                    <div class="bt-clock is-you">
+                                        <span class="bt-clock-who">you</span>
+                                        <span class="js-bt-you bt-clock-time">--:--</span>
+                                        <span class="js-bt-you-zone bt-clock-where"></span>
+                                    </div>
+                                    <div class="bt-clock is-sai">
+                                        <span class="bt-clock-who">sai</span>
+                                        <span class="js-bt-sai bt-clock-time">--:--</span>
+                                        <span class="js-bt-sai-state bt-clock-where"></span>
+                                    </div>
+                                </div>
+
+                                <div class="bt-overlap">
+                                    <div class="bt-label">when i'm around, in your time</div>
+                                    <div class="js-bt-bar bt-bar">
+                                        <span class="js-bt-seg bt-seg"></span>
+                                        <span class="js-bt-seg bt-seg"></span>
+                                        <span class="js-bt-now bt-now"></span>
+                                    </div>
+                                    <div class="bt-ticks"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>
+                                    <p class="js-bt-window bt-note"></p>
+                                </div>
+
+                            </div>
+
+                            <div class="bt-main">
+                                <div class="js-bt-frame bt-frame">
+                                    <div class="bt-frame-loading"><span class="bt-hourglass">⏳</span>warming up my calendar</div>
+                                    <iframe class="js-bt-iframe" title="Sai's open slots" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                </div>
+                                <div class="bt-foot">
+                                    <a class="js-bt-external bt-link" target="_blank" rel="noopener">open in a new tab ↗</a>
+                                    <button class="js-bt-booked bt-btn is-green">i booked it ✓</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Done -->
+                        <div class="bt-view is-done" aria-hidden="true">
+                            <div class="bt-done-mark"><img src="time/stickers/lime-cat.webp" alt="" draggable="false"><span class="bt-done-check">✓</span></div>
+                            <h2 class="bt-title">See you soon!</h2>
+                            <p class="js-bt-summary bt-sub"></p>
+                            <p class="bt-note">Need to move it? The invite has a reschedule link.</p>
+                            <p class="bt-ps">p.s. bring one weird idea.</p>
+                            <div class="bt-done-actions">
+                                <button class="js-bt-again bt-btn is-white">← back to the calendar</button>
+                                <button class="js-bt-drive bt-btn is-green">keep driving 🚗</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="js-modal modal map" data-name="map">
+
+                <button class="js-close close">
+                    <div class="button-inner">
+                        <div class="icon-container">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="js-map-container map-container">
+                    <img class="js-texture texture" loading="lazy">
+                    <div class="js-player player"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Notifications -->
+        <div class="js-notifications notifications">
+            <div class="js-items items"></div>
+        </div>
+
+    </div>
+
+</body>
+</html>
