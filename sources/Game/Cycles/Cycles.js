@@ -272,6 +272,8 @@ export class Cycles
             // Progress
             if(typeof values.progress !== 'undefined')
                 this.override.progress = values.progress
+            else
+                this.override.progress = null
 
             // Transition
             if(duration === 0)

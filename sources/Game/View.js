@@ -56,6 +56,7 @@ export class View
         this.setZoom()
         this.setSpherical()
         this.setRoll()
+        this.setLean()
         this.setCameras()
         this.setOptimalArea()
         this.setFree()
@@ -388,6 +389,17 @@ export class View
         }
     }
 
+    /**
+     * Two quiet ways to say where to look:
+     * the camera leans towards something small, and looks ahead of something fast
+     */
+    setLean()
+    {
+        this.lean = { strength: 0, target: new THREE.Vector3() }
+        this.ahead = new THREE.Vector3()
+        this.gaze = new THREE.Vector3()
+    }
+
     setCameras()
     {
         this.camera = new THREE.PerspectiveCamera(25, this.game.viewport.ratio, 0.1, 200)
@@ -454,7 +466,7 @@ export class View
         {
             this.cinematic.active = false
             gsap.to(this.cinematic, { progress: 0, duration: 1, ease: 'power2.inOut', overwrite: true })
-            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 1.5, duration: 1.5, ease: 'power2.inOut', overwrite: true })
+            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 1, duration: 1.5, ease: 'power2.inOut', overwrite: true })
         }
     }
 
@@ -704,10 +716,13 @@ export class View
         // Radius
         const radiusMax = this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset
         this.spherical.radius.current = lerp(this.spherical.radius.edges.min, radiusMax, 1 - this.zoom.smoothedRatio)
-        this.spherical.offset.setFromSphericalCoords(this.spherical.radius.current, this.spherical.phi, this.spherical.theta)
+        this.spherical.offset.setFromSphericalCoords(this.spherical.radius.current * (1 - this.lean.strength * 0.42), this.spherical.phi + this.lean.strength * 0.09, this.spherical.theta)
+
+        // Gaze
+        this.gaze.copy(this.focusPoint.smoothedPosition).add(this.ahead).lerp(this.lean.target, this.lean.strength * 0.62)
 
         // Position
-        this.position.copy(this.focusPoint.smoothedPosition).add(this.spherical.offset)
+        this.position.copy(this.gaze).add(this.spherical.offset)
 
         // Default camera position
         this.delta = this.position.clone().sub(this.defaultCamera.position)
@@ -715,7 +730,7 @@ export class View
 
         // Default camera look at and roll
         this.defaultCamera.rotation.set(0, 0, 0)
-        this.defaultCamera.lookAt(this.focusPoint.smoothedPosition)
+        this.defaultCamera.lookAt(this.gaze)
 
         this.roll.velocity = - this.roll.value * this.roll.pullStrength * this.game.ticker.deltaScaled
         this.roll.speed += this.roll.velocity
