@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { color, float, positionLocal, uniform, vec4 } from 'three/tsl'
 import { Game } from './Game.js'
+import { TimeDial } from './TimeDial.js'
 
 /**
  * Time fence
@@ -17,6 +18,7 @@ export class TimeFence
         this.setShape()
         this.setFog()
         this.setRing()
+        this.dial = new TimeDial(this.center, this.radius, this.floorY + 0.06)
         this.setPull()
         this.setFraming()
     }

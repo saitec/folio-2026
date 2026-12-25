@@ -19,7 +19,7 @@ void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 
     const fragment = `#version 300 es
 precision highp float;
 uniform vec2 size, camera, offset, hands;
-uniform float time, angle, slip, progress, ring, hole, fade, flash;
+uniform float time, second, angle, slip, progress, ring, hole, fade, flash;
 uniform sampler2D digits;
 out vec4 result;
 const float PI = 3.14159265;
@@ -43,6 +43,15 @@ vec2 jeep(vec3 p){
     if(rack < near.x) near = vec2(rack, 2.);
     if(wheels < near.x) near = vec2(wheels, 2.);
     return near;
+}
+
+// A circle of lamps in the ground, lit from the top up to `value`
+vec3 lamps(float far, float around, float count, float distance, float size, float value, float pop, vec3 tint, float pixel){
+    float place = around / (2. * PI) * count, nearest = floor(place + .5), index = mod(nearest, count);
+    float d = length(vec2((place - nearest) / count * 2. * PI * far, far - distance));
+    size *= count > 50. && mod(index, 5.) < .5 ? 1.45 : 1.;
+    float on = step(index, value) * .55 + step(abs(index - floor(value)), .5) * pop;
+    return tint * (smoothstep(size + pixel, size - pixel, d) * (.07 + on * 2.) + on * .16 * exp(-d * 9.));
 }
 
 void main(){
@@ -96,6 +105,11 @@ void main(){
     float mark = max(abs(hour) - mix(.022, .045, quarter), abs(far - 2.72) - mix(.09, .2, quarter));
     float passed = smoothstep(-.02, .02, progress * 12. - index);
     color += smoothstep(pixel, -pixel, mark) * (mix(VIOLET * .5, vec3(1.5, 1.25, 1.2), passed) + light);
+    // Past the ring the watch goes on: seconds, minutes and hours, as around the island that comes
+    float inner = step(hole, .001);
+    color += inner * lamps(far, around, 60., ring + .75, .03, second, exp(-fract(second) * 4.) * 1.2, vec3(1., .42, .16), pixel);
+    color += inner * lamps(far, around, 60., ring + 1.45, .035, hands.y / (2. * PI) * 60. + .001, .5, vec3(.62, .36, 1.), pixel);
+    color += inner * lamps(far, around, 12., ring + 2.2, .07, hands.x / (2. * PI) * 12. + .001, .5, vec3(1., .92, .88), pixel);
     float hourHand = segment(p, 1.25 * vec2(sin(hands.x), cos(hands.x))), minuteHand = segment(p, 2.05 * vec2(sin(hands.y), cos(hands.y)));
     color += vec3(1.5, 1.3, 1.25) * smoothstep(pixel, -pixel, hourHand - .07) + CORAL * 2. * smoothstep(pixel, -pixel, minuteHand - .04);
     color += (CORAL * glow(minuteHand, .03) + VIOLET * glow(hourHand, .04)) * .3;
@@ -170,7 +184,7 @@ void main(){
     gl.useProgram(program)
     gl.bindVertexArray(gl.createVertexArray())
     const at = {}
-    for(const name of [ 'size', 'camera', 'offset', 'hands', 'time', 'angle', 'slip', 'progress', 'ring', 'hole', 'fade', 'flash' ])
+    for(const name of [ 'size', 'camera', 'offset', 'hands', 'time', 'second', 'angle', 'slip', 'progress', 'ring', 'hole', 'fade', 'flash' ])
         at[name] = gl.getUniformLocation(program, name)
 
     // The number, drawn anew only when it changes
@@ -280,6 +294,7 @@ void main(){
         gl.uniform2f(at.offset, state.camera.x, state.camera.y)
         gl.uniform2f(at.hands, state.hands[0], state.hands[1])
         gl.uniform1f(at.time, state.time)
+        gl.uniform1f(at.second, Date.now() / 1000 % 60)
         gl.uniform1f(at.angle, state.angle % (Math.PI * 2))
         gl.uniform1f(at.slip, 0.16 + 0.05 * Math.sin(state.time * 1.7))
         gl.uniform1f(at.progress, state.shown)
