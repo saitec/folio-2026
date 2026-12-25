@@ -201,7 +201,6 @@ export class VisualVehicle
                 const fresnelFinalColor = fresnelColor.mul(fresnelIntensity)
                 const finalColor = mix(starsColor, fresnelFinalColor, fresnel)
 
-                finalColor.assign(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, finalColor))
 
                 return vec4(finalColor, 1)
             })()

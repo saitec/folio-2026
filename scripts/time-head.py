@@ -52,7 +52,7 @@ calendar = re.search(r"scheduleUrl: '([^']+)'", open(os.path.join(os.path.dirnam
 skip = f'''
     <style>
         .bt-skip{{position:fixed;left:50%;bottom:calc(3.2vh + env(safe-area-inset-bottom));z-index:10000;transform:translateX(-50%);display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:14px;border:2px solid #ff9590;border-bottom:5px solid #c95b63;background:#ff9590;color:#2b0f1a;font:900 15px/1 "Nunito",system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:opacity .3s,visibility .3s}}
-        .preloader.preloader .status{{bottom:calc(3.2vh + 72px + env(safe-area-inset-bottom))}}
+        .loader.loader .status{{bottom:calc(3.2vh + 72px + env(safe-area-inset-bottom))}}
         .bt-skip:hover{{filter:brightness(1.06)}}
         .bt-skip:focus-visible{{outline:3px solid #fff;outline-offset:3px}}
         .input-filter-wandering .bt-skip,.input-filter-modal .bt-skip{{opacity:0;visibility:hidden}}
@@ -60,11 +60,5 @@ skip = f'''
     <a class="js-bt-skip bt-skip" href="{calendar}" target="_blank" rel="noopener">in a hurry? pick a slot now</a>
 '''
 html = html.replace('<body>', '<body>' + skip, 1)
-html = html.replace('building your world', 'warming up the clock')
-# The pane needs these right after the world: have them come in alongside it
-html = html.replace('</head>', '''    <link rel="preload" href="./time/area-compressed.glb?cb=1" as="fetch" crossorigin>
-    <link rel="preload" href="./basis/basis_transcoder.wasm" as="fetch" crossorigin>
-    <link rel="preload" href="./draco/draco_decoder.wasm" as="fetch" crossorigin>
-</head>''', 1)
 open(path, 'w', encoding='utf-8').write(html)
 print('head swapped for', URL)

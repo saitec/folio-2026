@@ -315,7 +315,7 @@ export class WaterSurface
             facts.assign(vec4(packNormal(normal), roughness, 1))
             lightFacts.assign(vec2(0, 0.02))
 
-            return MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, mix(water, fog.color, fog.strength))
+            return mix(water, fog.color, fog.strength)
         })()
 
         // Debug

@@ -1,0 +1,8 @@
+.loader{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0b0910}
+.loader.is-open{background:none;pointer-events:none}
+.loader canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loader .status{position:absolute;left:50%;bottom:calc(6vh + env(safe-area-inset-bottom));width:min(320px,86vw);transform:translateX(-50%);text-align:center;font:600 14px/1.45 ui-rounded,system-ui,sans-serif;color:#e9ddff;text-wrap:balance}
+.loader .status button{display:none;margin:12px auto 0;min-height:44px;padding:0 22px;border-radius:14px;border:0;font:inherit;color:#fff;background:#4b3a78;cursor:pointer}
+.loader.is-slow .status button,.loader.is-error .status button{display:inline-block}
+.loader.is-error canvas{opacity:.3}
+.loader.is-open .status{display:none}

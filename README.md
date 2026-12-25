@@ -116,11 +116,11 @@ I made him with AI in one evening. My character sheet went into [Sloosh](https:/
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/02-start.jpg" alt="The car on a glowing start pad with a click to start note" /></td>
+<td width="50%"><img src="docs/screenshots/02-start.jpg" alt="A toy jeep laps a glowing ring at night while the percentage is painted on the road" /></td>
 <td width="50%"><img src="docs/screenshots/03-home.jpg" alt="The home panel that says hey, I'm Sai" /></td>
 </tr>
 <tr>
-<td><sub><b>the start pad.</b> click and the world grows around you.</sub></td>
+<td><sub><b>the warm-up lap.</b> the ring fills, then opens onto the world.</sub></td>
 <td><sub><b>say hi.</b> the menu tells you who's driving.</sub></td>
 </tr>
 <tr>

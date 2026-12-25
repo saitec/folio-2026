@@ -2,6 +2,7 @@ import 'dotenv/config'
 import restart from 'vite-plugin-restart'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import loader from './scripts/vite-loader.js'
 
 export default {
     root: 'sources/', // Sources files (typically where index.html is)
@@ -38,6 +39,7 @@ export default {
     plugins:
     [
         wasm(),
+        loader(!!process.env.VITE_TIME_ONLY),
         restart({ restart: [ '../static/**', ] }), // Restart server on static file change
         // basicSsl()
     ]
