@@ -49,10 +49,6 @@ export class Voice
         this.sip = several([ 'sip_1', 'sip_2', 'sip_3', 'sip_4' ], 0.6)
         const one = (name, volume) => { const item = register(name, volume); return () => item.play() }
         this.greet = one('chirp_1', 0.55)
-        this.call = one('chirp_2', 0.5)
         this.scold = one('chirp_3', 0.5)
-        this.swallow = one('swallow', 0.6)
-        this.pollen = one('pollen', 0.4)
-        this.success = one('success', 0.6)
     }
 }

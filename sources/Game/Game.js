@@ -147,6 +147,10 @@ export class Game
         })
 
 
+        // The booking site only shows the clock's island: it gets a small model, and none of what stands elsewhere
+        const areasPath = isTimeOnly() && compressed ? 'time/area-compressed.glb' : `areas/areas${compressedModelSuffix}.glb`
+        const elsewhere = new Set([ 'satanStarTexture', 'jukeboxMusicNotes', 'achievementsGlyphsTexture', ...careerData.map(line => `${line.texture}Texture`) ])
+
         // Load rest of resources
         const resourcesPromise = this.resourcesLoader.load(
             [
@@ -171,7 +175,7 @@ export class Game
                 [ 'cherryTreesVisualModel',                `cherryTrees/cherryTreesVisual${compressedModelSuffix}.glb${cb}`,                     'gltf' ],
                 [ 'cherryTreesReferencesModel',            `cherryTrees/cherryTreesReferences${compressedModelSuffix}.glb${cb}`,                 'gltf' ],
                 [ 'sceneryModel',                          `scenery/scenery${compressedModelSuffix}.glb${cb}`,                                   'gltf' ],
-                [ 'areasModel',                            `areas/areas${compressedModelSuffix}.glb${cb}`,                                       'gltf' ],
+                [ 'areasModel',                            `${areasPath}${cb}`,                                                                   'gltf' ],
                 [ 'poleLightsModel',                       `poleLights/poleLights${compressedModelSuffix}.glb${cb}`,                             'gltf' ],
                 [ 'satanStarTexture',                      `areas/satanStar.${compressedTextureExtension}${cb}`,                                 compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false } ],
                 [ 'tornadoPathReferencesModel',            `tornado/tornadoPathReferences${compressedModelSuffix}.glb${cb}`,                     'gltf' ],
@@ -182,7 +186,7 @@ export class Game
                 [ 'jukeboxMusicNotes',                     `jukebox/jukeboxMusicNotes.${compressedTextureExtension}${cb}`,                       compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false } ],
                 [ 'achievementsGlyphsTexture',             `achievements/glyphs.${compressedTextureExtension}${cb}`,                             compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.wrapS = THREE.RepeatWrapping; } ],
                 ...careerData.map(line => [ `${line.texture}Texture`, `career/${line.texture}.png${cb}`, 'texture', (resource) => { resource.flipY = false; resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.wrapS = THREE.ClampToEdgeWrapping; resource.wrapT = THREE.ClampToEdgeWrapping; } ]),
-            ],
+            ].filter(([ name ]) => !isTimeOnly() || !elsewhere.has(name)),
             (toLoad, total) =>
             {
                 this.world.intro.updateProgress(1 - toLoad / total)
@@ -210,8 +214,7 @@ export class Game
             this.title = new Title()
         // this.monitoring = new Monitoring()
         this.world.step(1)
-        if(!isTimeOnly() && !isTimeLink())
-            this.hummingbird = new Hummingbird()
+        this.hummingbird = new Hummingbird()
         if(isTimeOnly())
             this.timeFence = new TimeFence()
         this.overlay = new Overlay()

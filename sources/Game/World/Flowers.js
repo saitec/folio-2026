@@ -49,7 +49,7 @@ export class Flowers
         this.transformMatrices = []
 
         let i = 0
-        for(const reference of this.game.resources.flowersReferencesModel.scene.children)
+        for(const reference of this.game.world.nearTime(this.game.resources.flowersReferencesModel.scene.children))
         {
             const clusterPosition = reference.position
 

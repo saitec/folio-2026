@@ -4,6 +4,7 @@ import { Game } from './Game.js'
 import { remap, remapClamp, clamp } from './utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from './Events.js'
+import { isTimeOnly } from './utilities/timeLink.js'
 
 export class Audio
 {
@@ -185,12 +186,17 @@ export class Audio
         this.playlist.current = null
         this.playlist.switching = false
 
+        // The booking site plays a song while it comes in, instead of holding all of it unpacked in memory.
+        // Not on iPhones: they play such a stream at full volume.
+        const isStreaming = isTimeOnly() && !/iPhone|iPad|iPod/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
         for(const song of this.playlist.songs)
         {
             song.loaded = false
             song.sound = new Howl({
                 src: [ song.path ],
-                pool: 0,
+                html5: isStreaming,
+                pool: isStreaming ? 1 : 0,
                 autoplay: false,
                 loop: false,
                 preload: false,

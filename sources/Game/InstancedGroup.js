@@ -78,7 +78,7 @@ export class InstancedGroup
         base.rotation.set(0, 0, 0)
 
         // References
-        const references = InstancedGroup.getReferencesFromChildren(instances)
+        const references = InstancedGroup.getReferencesFromChildren(Game.getInstance().world.nearTime(instances))
         
         return [ base, references ]
     }

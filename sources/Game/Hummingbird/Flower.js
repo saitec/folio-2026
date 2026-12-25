@@ -6,8 +6,7 @@ import { smooth } from './flight.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 /**
- * The red flower of the Hummingbird game on a stem as tall as a car. Shut, it is a bud one drives past;
- * once the bird has drunk, it stays open and glows, so that it can show the way back in the dark.
+ * The red flower of the Hummingbird game on a stem as tall as a car. It glows, so one finds it in the dark.
  */
 export class Flower
 {
@@ -134,12 +133,5 @@ export class Flower
         this.opened = true
         gsap.to(this.open, { value: 1, duration: instant ? 0 : 3.2, ease: 'back.out(1.6)', overwrite: true })
         gsap.to(this.glow, { value: 0.5, duration: instant ? 0 : 5, ease: 'power2.out', overwrite: true })
-    }
-
-    shut()
-    {
-        this.opened = false
-        gsap.to(this.open, { value: 0, duration: 2, ease: 'power2.inOut', overwrite: true })
-        gsap.to(this.glow, { value: 0, duration: 2, overwrite: true })
     }
 }

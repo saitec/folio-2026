@@ -5,8 +5,8 @@ export default
 [
     [
         'hummingbird',
-        'Got it home',
-        'Follow the hummingbird to five flowers and bring it back through the storm.',
+        'Quiet neighbour',
+        'Find out where the hummingbird lives.',
         1
     ],
     [

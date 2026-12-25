@@ -18,6 +18,25 @@ export class TimeFence
         this.setFog()
         this.setRing()
         this.setPull()
+        this.setFraming()
+    }
+
+    // A phone held upright shows a narrow strip of the world: look from the car towards the clock, so it stays in the picture
+    setFraming()
+    {
+        const { viewport, view, player, ticker } = this.game
+        const area = this.game.world.areas && this.game.world.areas.timeMachine
+        if(!area)
+            return
+        const clock = area.references.items.get('interactivePoint')[0].position
+
+        const target = new THREE.Vector3()
+        ticker.events.on('tick', () =>
+        {
+            const share = Math.min(1, Math.max(0, (1.1 - viewport.ratio) / 0.5)) * 0.55
+            target.set(clock.x - player.position.x, 0, clock.z - player.position.z).multiplyScalar(share).clampLength(0, 4)
+            view.ahead.lerp(target, Math.min(1, ticker.delta * 2))
+        }, 3)
     }
 
     setShape()

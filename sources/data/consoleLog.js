@@ -2,7 +2,7 @@ const text = `
 RACING SIMULATOR
 
 Hey, you sneaky developer.
-Source   ⇒ https://github.com/saitec/folio-2026
+Source   ⇒ https://github.com/saitec/racing-sim
 
 Say hi   ⇒ hello@5aitec.com · https://x.com/5aitec
 Mini me  ⇒ drive to Behind the scene. He floats past the portal.
