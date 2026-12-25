@@ -45,6 +45,15 @@ vec2 jeep(vec3 p){
     return near;
 }
 
+// A circle of lamps in the ground, lit from the top up to `value`
+vec3 lamps(float far, float around, float count, float distance, float size, float value, float pop, vec3 tint, float pixel){
+    float place = around / (2. * PI) * count, nearest = floor(place + .5), index = mod(nearest, count);
+    float d = length(vec2((place - nearest) / count * 2. * PI * far, far - distance));
+    size *= count > 50. && mod(index, 5.) < .5 ? 1.45 : 1.;
+    float on = step(index, value) * .55 + step(abs(index - floor(value)), .5) * pop;
+    return tint * (smoothstep(size + pixel, size - pixel, d) * (.07 + on * 2.) + on * .16 * exp(-d * 9.));
+}
+
 void main(){
     vec2 screen = (gl_FragCoord.xy * 2. - size) / size.y * .2217;
     float s = sin(camera.y), c = cos(camera.y);
@@ -96,24 +105,11 @@ void main(){
     float mark = max(abs(hour) - mix(.022, .045, quarter), abs(far - 2.72) - mix(.09, .2, quarter));
     float passed = smoothstep(-.02, .02, progress * 12. - index);
     color += smoothstep(pixel, -pixel, mark) * (mix(VIOLET * .5, vec3(1.5, 1.25, 1.2), passed) + light);
-    // Past the ring the watch goes on: a mark for every second, and the wheels that move it, a tooth at a time
-    float place = around / (2. * PI) * 60., nearest = floor(place + .5), on = mod(floor(second) + .5, 60.);
-    float isOn = step(abs(mod(nearest, 60.) - floor(on)), .5), five = step(mod(nearest, 5.), .5), jump = exp(-fract(second) * 4.) * isOn;
-    float tick = max(abs(place - nearest) / 60. * 2. * PI * far - .018 - .016 * max(five, isOn), max(ring + .45 - far, far - ring - .62 - .14 * five - .3 * jump));
-    color += smoothstep(pixel, -pixel, tick) * (mix(VIOLET * .45, vec3(1.2, 1., .95), step(mod(nearest, 60.), on)) + CORAL * 2. * isOn + light) * step(hole, .001);
-    float beat = fract(second), drive = (floor(second) - exp(-beat * 13.) * cos(beat * 26.)) * 2. * PI;
-    float big = ring * 1.72, small = big * 8. / 60.;
-    float wheel = far - big - .1 * clamp(cos(around * 60. - drive) * 2.2, -1., 1.);
-    wheel = max(wheel, big - .34 - far);
-    float beside = (fract(around / (2. * PI) * 10. + .5) - .5) / 10. * 2. * PI;
-    vec2 g = vec2(sin(beside) * far, big + small - cos(beside) * far);
-    float reaches = length(g), heading = atan(g.x, g.y);
-    float pinion = max(reaches - small + .1 * clamp(cos(heading * 8. - drive) * 2.2, -1., 1.), small - .24 - reaches);
-    pinion = min(pinion, min(max(abs(sin(2. * heading - drive / 4.)) * reaches * .5 - .04, reaches - small + .24), reaches - .16));
+    // Past the ring the watch goes on: seconds, minutes and hours, as around the island that comes
     float inner = step(hole, .001);
-    color += inner * (VIOLET * (.45 * smoothstep(pixel, -pixel, abs(wheel) - .012) + .07 * smoothstep(pixel, -pixel, wheel))
-        + CORAL * (.45 * smoothstep(pixel, -pixel, abs(pinion) - .012) + .06 * smoothstep(pixel, -pixel, pinion)));
-    color += inner * light * .5 * smoothstep(pixel, -pixel, min(wheel, pinion));
+    color += inner * lamps(far, around, 60., ring + .75, .03, second, exp(-fract(second) * 4.) * 1.2, vec3(1., .42, .16), pixel);
+    color += inner * lamps(far, around, 60., ring + 1.45, .035, hands.y / (2. * PI) * 60. + .001, .5, vec3(.62, .36, 1.), pixel);
+    color += inner * lamps(far, around, 12., ring + 2.2, .07, hands.x / (2. * PI) * 12. + .001, .5, vec3(1., .92, .88), pixel);
     float hourHand = segment(p, 1.25 * vec2(sin(hands.x), cos(hands.x))), minuteHand = segment(p, 2.05 * vec2(sin(hands.y), cos(hands.y)));
     color += vec3(1.5, 1.3, 1.25) * smoothstep(pixel, -pixel, hourHand - .07) + CORAL * 2. * smoothstep(pixel, -pixel, minuteHand - .04);
     color += (CORAL * glow(minuteHand, .03) + VIOLET * glow(hourHand, .04)) * .3;
