@@ -1,35 +1,40 @@
-import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
-import CubeRenderTarget from 'three/src/renderers/common/CubeRenderTarget.js'
 
+/**
+ * Draws everything once, hidden or out of sight, while the loading screen is still there.
+ * Through the real passes, so that the shaders are the ones needed later and driving around compiles nothing.
+ */
 export class PreRenderer
 {
     static render()
     {
         const game = Game.getInstance()
 
-        // Setup
-        const renderTarget = new CubeRenderTarget(32)
-        
-        const cubeCamera = new THREE.CubeCamera(1, 100000, renderTarget)
-        game.scene.add(cubeCamera)
-
-        // Make all visible
-        const invisibles = []
+        const hidden = [], culled = []
         game.scene.traverse((child) =>
         {
-            if(child.visible === false && typeof child.userData.preventPreRender === 'undefined')
+            if(typeof child.userData.preventPreRender !== 'undefined')
+                return
+
+            if(child.visible === false)
             {
                 child.visible = true
-                invisibles.push(child)
+                hidden.push(child)
+            }
+            if(child.frustumCulled)
+            {
+                child.frustumCulled = false
+                culled.push(child)
             }
         })
 
-        // Force render
-        cubeCamera.update(game.rendering.renderer, game.scene)
+        // Directly, as the pipeline draws the scene only once per tick
+        game.rendering.graph.scenePass.updateBefore({ renderer: game.rendering.renderer })
 
         // Hide back
-        for(const child of invisibles)
+        for(const child of hidden)
             child.visible = false
+        for(const child of culled)
+            child.frustumCulled = true
     }
 }

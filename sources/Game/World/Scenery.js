@@ -2,6 +2,7 @@ import { color, float, Fn, max, PI, positionWorld, texture, uniform, uv, vec3 } 
 import { Game } from '../Game.js'
 import { References } from '../References.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { DETAIL, groundDetail } from '../Materials/surface.js'
 
 export class Scenery
 {
@@ -85,9 +86,13 @@ export class Scenery
             return vec3(baseColor)
         })()
 
+        const grain = groundDetail(DETAIL.sand, 0.9)
+        const asphalt = vec3(grain.x.mul(-0.5), 1, grain.y.mul(-0.5))
+
         const material = new MeshDefaultMaterial({
             colorNode: colorNode,
-
+            roughness: 0.78,
+            normalNode: asphalt,
             hasLightBounce: false,
             hasWater: false,
         })

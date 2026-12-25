@@ -10,7 +10,7 @@ export class Lighting
         this.game = Game.getInstance()
 
         this.useDayCycles = true
-        this.phi = 0.63
+        this.phi = 0.74
         this.theta = 0.72
         this.phiAmplitude = 0.62
         this.thetaAmplitude = 1.25
@@ -84,25 +84,16 @@ export class Lighting
         this.lightBounceEdgeLow = uniform(float(-1))
         this.lightBounceEdgeHigh = uniform(float(1))
         this.lightBounceDistance = uniform(float(1.5))
-        this.lightBounceMultiplier = uniform(float(1))
+        this.lightBounceMultiplier = uniform(float(0.45))
 
-        this.shadowColor = uniform(this.game.dayCycles.properties.shadowColor.value)
-        this.bounceColor = uniform(color('#82487f'))
-        this.coreShadowEdgeLow = uniform(float(-0.25))
-        this.coreShadowEdgeHigh = uniform(float(1))
 
         // Debug
         if(this.game.debug.active)
         {
-            this.game.debug.addThreeColorBinding(this.debugPanel, this.bounceColor.value, 'bounceColor')
             this.debugPanel.addBinding(this.lightBounceEdgeLow, 'value', { label: 'lightBounceEdgeLow', min: - 1, max: 1, step: 0.01 })
             this.debugPanel.addBinding(this.lightBounceEdgeHigh, 'value', { label: 'lightBounceEdgeHigh', min: - 1, max: 1, step: 0.01 })
             this.debugPanel.addBinding(this.lightBounceDistance, 'value', { label: 'lightBounceDistance', min: 0, max: 5, step: 0.01 })
             this.debugPanel.addBinding(this.lightBounceMultiplier, 'value', { label: 'lightBounceMultiplier', min: 0, max: 1, step: 0.01 })
-
-            this.debugPanel.addBlade({ view: 'separator' })
-            this.debugPanel.addBinding(this.coreShadowEdgeLow, 'value', { label: 'coreShadowEdgeLow', min: - 1, max: 1, step: 0.01 })
-            this.debugPanel.addBinding(this.coreShadowEdgeHigh, 'value', { label: 'coreShadowEdgeHigh', min: - 1, max: 1, step: 0.01 })
         }
     }
 
@@ -211,6 +202,7 @@ export class Lighting
 
         // Apply day cycles values
         this.colorUniform.value.copy(this.game.dayCycles.properties.lightColor.value)
-        this.intensityUniform.value = this.game.dayCycles.properties.lightIntensity.value
+        // Rain clouds take half of the sun
+        this.intensityUniform.value = this.game.dayCycles.properties.lightIntensity.value * (1 - Math.min(this.game.weather.rain.value, 1) * 0.5)
     }
 }

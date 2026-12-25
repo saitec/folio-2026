@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { blendOverlay, color, float, Fn, hash, linearDepth, max, mix, output, positionGeometry, positionLocal, positionWorld, screenUV, select, sin, smoothstep, step, texture, uniform, uv, vec2, vec3, vec4, viewportLinearDepth, viewportSharedTexture } from 'three/tsl'
+import { cameraPosition, color, float, Fn, hash, max, mix, positionWorld, property, screenUV, texture, uniform, vec2, vec3, vec4, viewportSharedTexture } from 'three/tsl'
 import { lerp, remap, remapClamp } from '../utilities/maths.js'
-import { hashBlur } from 'three/examples/jsm/tsl/display/hashBlur.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
-import { boxBlur } from 'three/examples/jsm/tsl/display/boxBlur.js'
+import { schlick, sunBRDF } from '../Materials/surface.js'
+import { packNormal } from '../Passes/buffers.js'
 
 export class WaterSurface
 {
@@ -44,8 +44,8 @@ export class WaterSurface
                 expanded: true,
             })
 
-            this.blurDebugPanel = this.debugPanel.addFolder({
-                title: 'blur',
+            this.waterDebugPanel = this.debugPanel.addFolder({
+                title: 'water',
                 expanded: true,
             })
         }
@@ -268,40 +268,76 @@ export class WaterSurface
         }
 
         /**
-         * Blur Output
+         * Water between the foam
          */
-         const blurStrength = uniform(0.01)
+        this.wavesFrequency = uniform(0.16)
+        this.wavesStrength = uniform(0.045)
+        this.refraction = uniform(0.02)
+        this.clarity = uniform(1.9)
 
-         this.blurOutputNode = Fn(() =>
-         {
-            // const blurOutput = boxBlur(viewportSharedTexture(screenUV), {
-			// 	size: 1.5,
-			// 	separation: 3
-			// }).rgb
+        // Waves run in two directions, and lie still under the ice
+        const wavesNode = Fn(() =>
+        {
+            const time = this.game.wind.localTime, position = positionWorld.xz.mul(this.wavesFrequency)
+            const height = (at) => texture(this.game.noises.perlin, at.add(vec2(time.mul(0.045), time.mul(0.02)))).r.add(texture(this.game.noises.perlin, at.mul(2.3).sub(vec2(time.mul(0.03), time.mul(0.07)))).r.mul(0.5))
+            const step = 0.02
+            const here = height(position).toVar()
+            const slope = vec2(height(position.add(vec2(step, 0))).sub(here), height(position.add(vec2(0, step))).sub(here))
+            const strength = this.wavesStrength.mul(this.iceRatio.oneMinus()).mul(this.splashesRatio.add(1))
+            return vec3(slope.x.div(step).mul(strength).negate(), 1, slope.y.div(step).mul(strength).negate()).normalize()
+        })
 
-            // Hash blur
-            const blurOutput = hashBlur(viewportSharedTexture(screenUV), 0.01, {
-                repeats: 25,
-                premultipliedAlpha: true
-            })
+        this.waterNode = (facts, lightFacts) => Fn(() =>
+        {
+            const { lighting, environment, fog, terrain } = this.game
+            const normal = wavesNode().toVar()
+            const view = cameraPosition.sub(positionWorld).normalize().toVar()
+            const depth = terrain.terrainNode(positionWorld.xz).b.clamp(0, 1).toVar()
 
-            return vec3(blurOutput)
-         })
+            // The ground below, bent by the waves, and the deeper the less of it
+            const below = viewportSharedTexture(screenUV.add(normal.xz.mul(this.refraction).mul(depth))).rgb
+            const sun = lighting.colorUniform.mul(lighting.intensityUniform)
+            const light = sun.mul(lighting.directionUniform.y).add(environment.tint)
+            const through = vec3(1.6, 0.42, 0.3).mul(depth.mul(this.clarity).negate()).exp()
+            const body = vec3(0.008, 0.065, 0.075).mul(light)
+            const water = mix(body, below, through).toVar()
+
+            // The sky above
+            const roughness = float(0.06)
+            const cosine = normal.dot(view).clamp(0.001, 1).toVar(), reflectance = schlick(float(0.02), cosine).toVar()
+            water.assign(mix(water, environment.specularNode(view.negate().reflect(normal), roughness), reflectance))
+
+            // The sun on it
+            const halfway = view.add(lighting.directionUniform).normalize(), nDotL = normal.dot(lighting.directionUniform).clamp(0, 1)
+            const glint = sun.mul(sunBRDF(nDotL, cosine, normal.dot(halfway).clamp(0, 1), float(0.16))).mul(nDotL).mul(0.03)
+            water.addAssign(glint)
+
+            facts.assign(vec4(packNormal(normal), roughness, 1))
+            lightFacts.assign(vec2(0, 0.02))
+
+            return MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, mix(water, fog.color, fog.strength))
+        })()
 
         // Debug
         if(this.game.debug.active)
         {
-            this.blurDebugPanel.addBinding(blurStrength, 'value', { label: 'blurStrength', min: 0, max: 0.1 })
+            this.waterDebugPanel.addBinding(this.wavesFrequency, 'value', { label: 'wavesFrequency', min: 0, max: 1, step: 0.001 })
+            this.waterDebugPanel.addBinding(this.wavesStrength, 'value', { label: 'wavesStrength', min: 0, max: 0.2, step: 0.001 })
+            this.waterDebugPanel.addBinding(this.refraction, 'value', { label: 'refraction', min: 0, max: 0.1, step: 0.001 })
+            this.waterDebugPanel.addBinding(this.clarity, 'value', { label: 'clarity', min: 0, max: 6, step: 0.01 })
         }
     }
 
     setMaterial()
     {
+        const foam = this.detailsMask()
         const material = new MeshDefaultMaterial({
-            depthWrite: false,
+            // Reflections and contact shadows have to find the surface
+            depthWrite: true,
             colorNode: color(0xffffff),
-            alphaNode: this.detailsMask(),
+            alphaNode: foam,
             alphaTest: 0,
+            roughness: 0.55,
             hasCoreShadows: false,
             hasDropShadows: true,
             hasLightBounce: false,
@@ -310,56 +346,19 @@ export class WaterSurface
             transparent: true
         })
 
-        const baseOutput = material.outputNode
-        const blurredOutput = Fn(() =>
+        const foamOutput = material.outputNode
+        const facts = property('vec4', 'surfaceFacts'), lightFacts = property('vec2', 'surfaceLightFacts')
+        const water = this.waterNode(facts, lightFacts)
+        material.outputNode = Fn(() =>
         {
-            const blurOutput = this.blurOutputNode()
-            const surfaceAlpha = baseOutput.a
-            const surfaceOutput = vec4(baseOutput.rgb, 1)
-
-            const finalOuput = select(
-                surfaceAlpha.lessThan(0.5),
-                blurOutput,
-                surfaceOutput
-            )
-
-            return finalOuput
+            const surface = foamOutput.toVar(), foamFacts = facts.toVar(), foamLight = lightFacts.toVar()
+            const cover = foam.smoothstep(0.4, 0.6).toVar()
+            const result = mix(water, surface.rgb, cover)
+            facts.assign(vec4(mix(facts, foamFacts, cover).xyz, 1))
+            lightFacts.assign(mix(lightFacts, foamLight, cover))
+            return vec4(result, 1)
         })()
 
-        // Quality
-        const qualityChange = (level) =>
-        {
-            if(level === 0)
-            {
-                material.outputNode = blurredOutput
-            }
-            else if(level === 1)
-            {
-                material.outputNode = baseOutput
-            }
-            
-            material.needsUpdate = true
-        }
-        qualityChange(this.game.quality.level)
-        this.game.quality.events.on('change', qualityChange)
-
-
-        // const baseOutput = material.outputNode
-        // material.outputNode = Fn(() =>
-        // {
-        //     const blurOutput = this.blurOutputNode()
-        //     const surfaceAlpha = baseOutput.a
-        //     const surfaceOutput = vec4(baseOutput.rgb, 1)
-
-        //     const finalOuput = select(
-        //         surfaceAlpha.lessThan(0.5),
-        //         blurOutput,
-        //         surfaceOutput
-        //     )
-
-        //     return finalOuput
-        // })()
-        
         material.maskShadowNode = this.detailsMask().greaterThan(0.5)
 
         // Already exist

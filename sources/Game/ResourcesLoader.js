@@ -30,6 +30,11 @@ export class ResourcesLoader
             loader.setTranscoderPath('./basis/')
             loader.detectSupport(this.game.rendering.renderer)
         }
+        else if(_type === 'buffer' || _type === 'json')
+        {
+            loader = new THREE.FileLoader()
+            loader.setResponseType(_type === 'buffer' ? 'arraybuffer' : 'json')
+        }
         else if(_type === 'draco')
         {
             loader = new DRACOLoader()

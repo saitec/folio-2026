@@ -54,6 +54,9 @@ export class Lanterns
             )
         }
 
+        for(const reference of references)
+            this.game.localLights.add(reference.position, () => 0.6)
+
         // Instanced group
         this.instancedGroup = new InstancedGroup(references, base)
 

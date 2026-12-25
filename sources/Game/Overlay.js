@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu'
+import { leaveStill } from './Passes/buffers.js'
 import { Game } from './Game.js'
 import { bool, color, float, Fn, If, mix, positionGeometry, texture, uniform, vec2, vec3, vec4, viewportCoordinate, viewportSize, screenUV, min, max, mul } from 'three/tsl'
 import gsap from 'gsap'
@@ -26,6 +27,7 @@ export class Overlay
 
         // Material
         const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false })
+        leaveStill(material)
         material.outputNode = Fn(() =>
         {
             // Stroke

@@ -138,11 +138,12 @@ export class Tornado
         // Day cycles
         this.game.dayCycles.override.start(
             {
-                lightColor: new THREE.Color('#ff4141'),
-                lightIntensity: 1.2,
-                shadowColor: new THREE.Color('#4e009c'),
-                fogColorA: new THREE.Color('#3e53ff'),
-                fogColorB: new THREE.Color('#ff4ce4'),
+                lightColor: new THREE.Color('#ff5a3c'),
+                lightIntensity: 1.7,
+                skyColor: new THREE.Color('#a88ae0'),
+                skyIntensity: 0.5,
+                fogColorA: new THREE.Color('#4a52b8'),
+                fogColorB: new THREE.Color('#d06aa8'),
                 fogNearRatio: 0,
                 fogFarRatio: 1.25
             },
