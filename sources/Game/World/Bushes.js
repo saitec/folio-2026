@@ -11,7 +11,7 @@ export class Bushes
 
         this.colorANode = uniform(color('#b4b536'))
         this.colorBNode = uniform(color('#d8cf3b'))
-        this.foliage = new Foliage(this.game.resources.bushesReferences.scene.children, this.colorANode, this.colorBNode)
+        this.foliage = new Foliage(this.game.world.nearTime(this.game.resources.bushesReferences.scene.children), this.colorANode, this.colorBNode)
 
         // Debug
         if(this.game.debug.active)

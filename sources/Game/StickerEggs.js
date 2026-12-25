@@ -141,7 +141,7 @@ export class StickerEggs
         if(isSmall)
         {
             size = Math.round(size * 0.68)
-            if(from !== 'left' && from !== 'right')
+            if(from !== 'left' && from !== 'right' && from !== 'bottom')
                 x = Math.min(78, Math.max(22, x))
         }
 
@@ -277,7 +277,7 @@ export class StickerEggs
                         text: LINES[name] || FALLBACK_LINES[Math.floor(Math.random() * FALLBACK_LINES.length)]
                     }
                     const position = peek.from === 'bottom'
-                        ? { x: 20 + Math.random() * 60, y: 100 }
+                        ? { x: Math.random() < 0.5 ? 14 + Math.random() * 16 : 70 + Math.random() * 16, y: 100 } // Clear of the book button
                         : { x: peek.from === 'left' ? 0 : 100, y: 30 + Math.random() * 40 }
 
                     this.pop(peek.name, {

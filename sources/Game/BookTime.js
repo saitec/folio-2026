@@ -300,6 +300,19 @@ export class BookTime
         const cta = document.querySelector('.js-bt-cta')
         if(cta)
             cta.addEventListener('click', () => this.open())
+
+        // The link of the booking site works from the first second on and opens Google's page.
+        // As soon as the pane can open, it starts the world and opens that instead.
+        const skip = document.querySelector('.js-bt-skip')
+        if(skip)
+            skip.addEventListener('click', (event) =>
+            {
+                if(!this.game.reveal || this.game.reveal.step !== 0)
+                    return
+                this.game.inputs.events.trigger('introStart', [ { active: true } ])
+                if(this.game.reveal.step > 0)
+                    event.preventDefault()
+            })
     }
 
     playClick(up = true)
@@ -353,7 +366,7 @@ export class BookTime
 
             if(filters.has('wandering') && !filters.has('intro'))
             {
-                setTimeout(() => this.open(), 1200)
+                setTimeout(() => this.open(), 900)
                 return
             }
 

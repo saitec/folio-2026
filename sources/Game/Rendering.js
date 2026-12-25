@@ -3,6 +3,7 @@ import { convertToTexture, pass } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { traa } from 'three/addons/tsl/display/TRAANode.js'
 import { Game } from './Game.js'
+import { Modals } from './Modals.js'
 import { finish } from './Passes/finish.js'
 import { Lens } from './Passes/lens.js'
 import { Shading } from './Passes/shading.js'
@@ -96,7 +97,29 @@ export class Rendering
         this.game.quality.events.on('change', qualityChange)
 
         this.setGovernor()
+        this.setRest()
         this.setPostprocessingDebug()
+    }
+
+    /**
+     * Behind the open booking pane nobody watches the world: it hardly moves, or not at all where the pane covers
+     * everything. That leaves the computer to the calendar.
+     */
+    setRest()
+    {
+        this.rest = { active: false, frame: 0, from: 0 }
+        this.rest.skips = () =>
+        {
+            const { modals, viewport } = this.game, { rest } = this
+            rest.active = modals.state === Modals.OPEN && modals.current?.name === 'book-time'
+            const now = performance.now()
+            if(!rest.active)
+                rest.from = now
+            rest.frame++
+            if(now - rest.from < 800)
+                return false
+            return viewport.width <= 760 || rest.frame % 3 !== 0
+        }
     }
 
     getBloom(input, nMips)
@@ -149,7 +172,7 @@ export class Rendering
 
     /**
      * Keeps the game fluent on weaker computers: when frames stay slow, first the resolution goes down,
-     * then reflections go. Only what helped stays, as a browser can also be slow for other reasons.
+     * then reflections go, at last the simple picture takes over. Only what helped stays, as a browser can also be slow for other reasons.
      */
     setGovernor()
     {
@@ -159,12 +182,26 @@ export class Rendering
             { scale: 0.85 },
             { scale: 0.7 },
             { scale: 0.7, extras: false },
+            { scale: 0.85, extras: false, level: 1 },
         ]
 
         this.governor.apply = (step) =>
         {
             this.governor.step = step
             this.governor.scale = steps[step].scale
+
+            // Only takes back a level that it has lowered itself
+            const { quality } = this.game, lower = steps[step].level === 1
+            if(lower && quality.level === 0)
+            {
+                this.governor.lowered = true
+                quality.changeLevel(1)
+            }
+            else if(!lower && this.governor.lowered)
+            {
+                this.governor.lowered = false
+                quality.changeLevel(0)
+            }
             this.resize()
 
             const graph = this.graphs.get(0), extras = steps[step].extras ?? true
@@ -183,7 +220,7 @@ export class Rendering
         this.governor.update = (delta) =>
         {
             const governor = this.governor
-            if(!governor.active || delta > 0.2 || document.hidden)
+            if(!governor.active || delta > 0.2 || document.hidden || this.rest.active)
                 return
 
             // A new world and new pictures take a moment
@@ -278,6 +315,8 @@ export class Rendering
     {
         this.renderer.setSize(this.game.viewport.width, this.game.viewport.height)
         this.renderer.setPixelRatio(this.game.viewport.pixelRatio * this.governor.scale)
+        // A new size empties the canvas
+        this.rest.from = performance.now()
     }
 
     async render()
@@ -285,6 +324,8 @@ export class Rendering
         const { camera, gaze } = this.game.view, delta = this.game.ticker.delta
 
         this.governor.update(delta)
+        if(this.rest.skips())
+            return
         updateMatrices(camera)
         this.graph.shading?.update(camera)
         this.lens.update(camera, camera.position.distanceTo(gaze), delta)

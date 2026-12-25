@@ -6,9 +6,9 @@
 
 **A little world you race through. It is also my folio.**
 
-### [▶ drive it now](https://saitec.github.io/folio-2026/)
+### [▶ drive it now](https://saitec.github.io/racing-sim/)
 
-`saitec.github.io/folio-2026`
+`saitec.github.io/racing-sim`
 
 </div>
 
@@ -83,35 +83,15 @@ Drive anywhere. Crash into anything. Every zone tells one part of the story.
 
 ---
 
-## follow the hummingbird
+## find the hummingbird
 
 <img src="docs/media/hummingbird.webp" alt="A green hummingbird drinks from a red flower next to the parked red car, and gold pollen bursts out" width="100%" />
 
-Something small sleeps in a nest next to the start. Drive up and it wakes.
-
-```
-  🪺 nest ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🌺 ──▶ 🤫 ──▶ ⛈ ──▶ 🪺 home
-             bridge projects career lab   social  hush    storm
-```
-
-It leads. You follow. Stop, and it drinks. Then the birds go quiet, and you have to drive it home on your roof. Gently. It falls off if you crash.
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/11-storm.jpg" alt="The car in a blue storm at night with dots of gold leading the way" /></td>
-<td width="50%"><img src="docs/screenshots/12-nest.jpg" alt="Morning at the start: the bird in its nest, the car parked below" /></td>
-</tr>
-<tr>
-<td><sub><b>the way back.</b> the gold it dropped lights the road.</sub></td>
-<td><sub><b>home.</b> morning again. now it lives here.</sub></td>
-</tr>
-</table>
-
-No score. No arrow. No timer. The bird is the way, and its throat glows brighter with every flower.
+It lives on the small island by the clock. It has a nest, three flowers and no plans. Park next to it and it comes over for a look. Honk and it scolds you.
 
 **On the circuit** it shows you the gates once. After that it flies *your* best run, and you race yourself.
 
-The bird, the flowers and the wing sounds come from my Hummingbird game. The route lives in `sources/data/hummingbird.js`.
+The bird, the flowers and the wing sounds come from my Hummingbird game. Its home lives in `sources/data/hummingbird.js`.
 
 ---
 
@@ -263,8 +243,8 @@ The skies are [Poly Haven](https://polyhaven.com) HDRIs (CC0), baked with `node 
 ## run it yourself
 
 ```bash
-git clone https://github.com/saitec/folio-2026
-cd folio-2026
+git clone https://github.com/saitec/racing-sim
+cd racing-sim
 cp .env.example .env      # skip this and the intro never ends
 npm install --force
 npm run dev               # opens localhost
@@ -286,7 +266,7 @@ Want to talk? Drive to the TV with my clock on it.
    on a 24h dial              calendar      soon 🎉
 ```
 
-Skip the drive. Open [saitec.github.io/folio-2026/#time](https://saitec.github.io/folio-2026/#time).
+Skip the drive. Open [saitec.github.io/racing-sim/#time](https://saitec.github.io/racing-sim/#time).
 You land at the clock and the booking opens.
 Any `time.` domain does the same.
 
@@ -343,4 +323,4 @@ The game's clock only ticks when the recorder says so. So every clip plays smoot
  [ ] my own music in the jukebox
 ```
 
-Ideas, bugs, weird requests? [Open an issue](https://github.com/saitec/folio-2026/issues). Or just [say hi](https://x.com/5aitec).
+Ideas, bugs, weird requests? [Open an issue](https://github.com/saitec/racing-sim/issues). Or just [say hi](https://x.com/5aitec).

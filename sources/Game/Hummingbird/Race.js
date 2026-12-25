@@ -11,10 +11,10 @@ const EVERY = 0.1           // Seconds between two places of a recorded run
  */
 export class Race
 {
-    constructor(story)
+    constructor(owner)
     {
         this.game = Game.getInstance()
-        this.story = story
+        this.owner = owner
         this.active = false
         this.run = null
         this.record = []
@@ -40,22 +40,18 @@ export class Race
 
     ready()
     {
-        const { story } = this, start = this.circuit.startPosition.position
+        const { owner } = this, start = this.circuit.startPosition.position
         this.active = true
         this.going = false
-        story.morning = false
         this.finished = false
         this.gateAt = null
         this.record = []
-        story.focus = null
-        story.caption.hide()
-        story.progressTween?.kill()
-        story.pilot.seat = null
-        story.pilot.move = null
+        owner.pilot.seat = null
+        owner.pilot.move = null
         const gate = this.circuit.checkpoints.items[0].position
         const forward = new THREE.Vector3(gate.x - start.x, 0, gate.z - start.z).normalize()
-        story.pilot.at.set(start.x, 2.6, start.z).addScaledVector(forward, 3.2)
-        story.pilot.gazeAt = this.game.player.position
+        owner.pilot.at.set(start.x, 2.6, start.z).addScaledVector(forward, 3.2)
+        owner.pilot.gazeAt = this.game.player.position
         // Nothing but engines and wings until the lights change
         this.game.audio.hush.target = 0
         this.game.dayCycles.override.progress = 0.8
@@ -65,7 +61,7 @@ export class Race
     {
         this.going = true
         this.game.audio.hush.target = 1
-        this.story.voice.dart()
+        this.owner.voice.dart()
     }
 
     /** The light climbs from dawn to day with every gate */
@@ -74,7 +70,7 @@ export class Race
         const { override } = this.game.dayCycles, share = reached / (this.circuit.checkpoints.count + 2)
         gsap.to(override, { progress: 0.8 + 0.13 * share, duration: 6, ease: 'sine.inOut', overwrite: 'auto' })
         if(!this.run && !this.finished)
-            this.story.voice.greet()
+            this.owner.voice.greet()
     }
 
     finish(forced)
@@ -115,16 +111,12 @@ export class Race
     {
         this.active = false
         this.game.view.ahead.set(0, 0, 0)
-        const { story } = this, car = this.game.player.position
-        story.pilot.seat = null
-        story.pilot.move = null
-        story.pilot.at.set(car.x + 2, 2.8, car.z + 2)
-        story.resume()
+        this.owner.goHome()
     }
 
     update(delta)
     {
-        const { story, game } = this, { pilot, motion } = story, car = game.player.position
+        const { owner, game } = this, { pilot, motion } = owner, car = game.player.position
 
         // One sees more of where one goes than of where one was
         const ahead = this.going && !this.finished ? 0.3 : 0
