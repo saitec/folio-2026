@@ -159,7 +159,6 @@ export class Materials
         const outputNode = Fn(() =>
         {
             const outputColor = vec4(mixedColor.mul(intensity).mul(this.glow), 1)
-            outputColor.assign(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, outputColor))
 
             return outputColor
         })

@@ -47,7 +47,6 @@ import { Notifications } from './Notifications.js'
 import { Quality } from './Quality.js'
 import { Menu } from './Menu.js'
 import { Title } from './Title.js'
-import { PreRenderer } from './PreRenderer.js'
 import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
@@ -110,50 +109,19 @@ export class Game
         const compressedTextureExtension = compressed ? 'ktx' : 'png'
 
         const cb = '?cb=1'
-        this.resources = await this.resourcesLoader.load([
-            [ 'respawnsReferencesModel',    `respawns/respawnsReferences${compressedModelSuffix}.glb${cb}`, 'gltf' ],
-            [ 'behindTheSceneStarsTexture', `behindTheScene/stars.${compressedTextureExtension}${cb}`,      compressedTextureFormat, (resource) => { resource.colorSpace = THREE.SRGBColorSpace; resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.wrapS = THREE.RepeatWrapping; resource.wrapT = THREE.RepeatWrapping; } ],
-            [ 'soundTexture',               `intro/sound.${compressedTextureExtension}${cb}`,               compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.repeat.x = 0.5; } ],
-            [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
-            [ 'skiesBuffer',                `pbr/skies.bin${cb}`,                                           'buffer' ],
-            [ 'skiesData',                  `pbr/skies.json${cb}`,                                          'json' ],
-            [ 'surfacesDetailTexture',      `pbr/detail.webp${cb}`,                                         'texture' ],
-        ])
-        this.options = new Options()
-        this.respawns = new Respawns(isTimeLink() ? 'timeMachine' : (import.meta.env.VITE_PLAYER_SPAWN || 'landing'))
-        this.view = new View()
-        this.rendering.setPostprocessing()
-        this.rendering.start()
-        this.reveal = new Reveal()
-        this.noises = new Noises()
-        this.weather = new Weather()
-        this.wind = new Wind()
-        this.tracks = new Tracks()
-        this.lighting = new Lighting()
-        this.environment = new Environment()
-        this.localLights = new LocalLights()
-        this.fog = new Fog()
-        this.water = new Water()
-        this.materials = new Materials()
-        this.objects = new Objects()
-        this.explosions = new Explosions()
-        this.world = new World()
-
-        // Hand over from the HTML preloader once the world has drawn a few frames
-        this.ticker.wait(4, () =>
-        {
-            document.documentElement.classList.add('is-preloaded')
-            setTimeout(() => this.audio.loadDeferred(), 2000)
-        })
-
-
         // The booking site only shows the clock's island: it gets a small model, and none of what stands elsewhere
         const areasPath = isTimeOnly() && compressed ? 'time/area-compressed.glb' : `areas/areas${compressedModelSuffix}.glb`
         const elsewhere = new Set([ 'satanStarTexture', 'jukeboxMusicNotes', 'achievementsGlyphsTexture', ...careerData.map(line => `${line.texture}Texture`) ])
 
-        // Load rest of resources
+        // Everything at once: the line is the slowest part
         const resourcesPromise = this.resourcesLoader.load(
             [
+                [ 'respawnsReferencesModel',    `respawns/respawnsReferences${compressedModelSuffix}.glb${cb}`, 'gltf' ],
+                [ 'behindTheSceneStarsTexture', `behindTheScene/stars.${compressedTextureExtension}${cb}`,      compressedTextureFormat, (resource) => { resource.colorSpace = THREE.SRGBColorSpace; resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.wrapS = THREE.RepeatWrapping; resource.wrapT = THREE.RepeatWrapping; } ],
+                [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
+                [ 'skiesBuffer',                `pbr/skies.bin${cb}`,                                           'buffer' ],
+                [ 'skiesData',                  `pbr/skies.json${cb}`,                                          'json' ],
+                [ 'surfacesDetailTexture',      `pbr/detail.webp${cb}`,                                         'texture' ],
                 [ 'foliageTexture',                        `foliage/foliageSDF.${compressedTextureExtension}${cb}`,                              compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; } ],
                 [ 'bushesReferences',                      `bushes/bushesReferences${compressedModelSuffix}.glb${cb}`,                           'gltf' ],
                 [ 'vehicle',                               `vehicle/default${compressedModelSuffix}.glb${cb}`,                                   'gltf' ],
@@ -189,13 +157,35 @@ export class Game
             ].filter(([ name ]) => !isTimeOnly() || !elsewhere.has(name)),
             (toLoad, total) =>
             {
-                this.world.intro.updateProgress(1 - toLoad / total)
+                this.progress(0.24 + 0.5 * (1 - toLoad / total))
             }
         )
 
-        const [ newResources, RAPIER ] = await Promise.all([ resourcesPromise, rapierPromise ])
+        const [ resources, RAPIER ] = await Promise.all([ resourcesPromise, rapierPromise ])
         this.RAPIER = RAPIER
-        this.resources = { ...newResources, ...this.resources }
+        this.resources = resources
+        await this.breathe(0.76)
+
+        this.options = new Options()
+        this.respawns = new Respawns(isTimeLink() ? 'timeMachine' : (import.meta.env.VITE_PLAYER_SPAWN || 'landing'))
+        this.view = new View()
+        this.rendering.setPostprocessing()
+        this.reveal = new Reveal()
+        this.noises = new Noises()
+        this.weather = new Weather()
+        this.wind = new Wind()
+        this.tracks = new Tracks()
+        this.lighting = new Lighting()
+        this.environment = new Environment()
+        this.localLights = new LocalLights()
+        this.fog = new Fog()
+        this.water = new Water()
+        this.materials = new Materials()
+        this.objects = new Objects()
+        this.explosions = new Explosions()
+        this.world = new World()
+
+        await this.breathe(0.8)
 
         this.terrain = new Terrain()
         this.physics = new Physics()
@@ -213,26 +203,46 @@ export class Game
         if(!isTimeOnly())
             this.title = new Title()
         // this.monitoring = new Monitoring()
-        this.world.step(1)
+        await this.breathe(0.84)
+        await this.world.build((progress) => this.breathe(0.84 + progress * 0.1))
         this.hummingbird = new Hummingbird()
         if(isTimeOnly())
             this.timeFence = new TimeFence()
         this.overlay = new Overlay()
 
-        // Pre-render if quality high
-        if(this.quality.level === 0 && this.rendering.renderer.backend.isWebGPUBackend)
-            PreRenderer.render()
-
-        this.ticker.wait(3, () =>
-        {
-            this.reveal.updateStep(0)
-        })
+        // Everything is there: draw it behind the loading picture until it runs, then let the visitor in
+        await this.breathe(0.94)
+        // The bird lives where the booking site opens: have it there from the start
+        if(isTimeLink())
+            await Promise.race([ this.hummingbird.ready.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 1500)) ])
+        await this.rendering.warm()
+        this.progress(0.97)
+        await this.rendering.settle()
+        this.progress(1)
+        this.reveal.open()
 
         // Debug achievement
         if(this.debug.active)
         {
             this.achievements.setProgress('debug', 1)
         }
+    }
+
+    progress(value)
+    {
+        window.__loader?.progress(value)
+    }
+
+    /** Building blocks the page. Between two parts it gets a moment to answer. */
+    breathe(progress)
+    {
+        this.progress(progress)
+        return new Promise((resolve) =>
+        {
+            const channel = new MessageChannel()
+            channel.port1.onmessage = resolve
+            channel.port2.postMessage(null)
+        })
     }
 
     reset()

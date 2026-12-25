@@ -38,6 +38,103 @@ export class Rendering
         {
             this.resize()
         })
+
+        // Only now does time run: nothing ticks in a world that is half built. The renderer controls the ticker
+        this.renderer.setAnimationLoop((elapsedTime) => { this.game.ticker.update(elapsedTime) })
+    }
+
+    /**
+     * The first pictures, in an order in which nothing is done twice: an empty scene sets up the light, its shadow and
+     * all passes. Only then the materials come out as they stay, so now they are compiled. Then the world is drawn.
+     */
+    async warm()
+    {
+        const { scene } = this.game, hidden = scene.children.filter((child) => child.visible && !child.isLight && !child.isCamera)
+        for(const child of hidden)
+            child.visible = false
+
+        this.start()
+        await new Promise((resolve) => this.game.ticker.wait(2, resolve))
+        this.holds = true
+        for(const child of hidden)
+            child.visible = true
+        await this.compile()
+        this.holds = false
+    }
+
+    /**
+     * Hands the materials to the graphics driver all at once, which works on them side by side. Drawn without this,
+     * the page stands still for every single one. `everything`: also what is hidden or out of sight.
+     */
+    async compile(everything = false)
+    {
+        const { renderer } = this, { scene, view } = this.game, { scenePass } = this.graph
+        const hidden = [], culled = []
+        if(everything)
+            scene.traverse((child) =>
+            {
+                if(typeof child.userData.preventPreRender !== 'undefined')
+                    return
+                if(!child.visible)
+                {
+                    child.visible = true
+                    hidden.push(child)
+                }
+                if(child.frustumCulled)
+                {
+                    child.frustumCulled = false
+                    culled.push(child)
+                }
+            })
+
+        // As PassNode.compileAsync(). While it works, three leaves the renderer set to this pass whenever it takes a
+        // break, so everything drawn in between, and after it, first has to get the renderer back
+        const target = renderer.getRenderTarget(), mrt = renderer.getMRT(), size = renderer.getDrawingBufferSize(new THREE.Vector2())
+        scenePass.renderTarget.samples = scenePass.options.samples === undefined ? renderer.samples : scenePass.options.samples
+        scenePass.setSize(size.width, size.height)
+        renderer.setRenderTarget(scenePass.renderTarget)
+        renderer.setMRT(scenePass.getMRT())
+        const compiled = renderer.compileAsync(scene, view.camera)
+        const release = () =>
+        {
+            renderer.setRenderTarget(target)
+            renderer.setMRT(mrt)
+        }
+        release()
+        this.game.ticker.events.on('tick', release, 0)
+
+        for(const child of hidden)
+            child.visible = false
+        for(const child of culled)
+            child.frustumCulled = true
+
+        // Never worth getting stuck for: what is missing is compiled when it is drawn
+        const settled = compiled.catch((error) => console.warn('Rendering > compile', error)).then(() =>
+        {
+            this.game.ticker.events.off('tick', release)
+            release()
+        })
+        await Promise.race([ settled, new Promise((resolve) => setTimeout(resolve, 8000)) ])
+    }
+
+    /** Resolves once the pictures come fluently: everything is compiled and on the graphics card. Waits 2.5 s at most */
+    async settle()
+    {
+        const from = performance.now(), frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+        for(let i = 0; i < 3; i++)
+            await frame()
+
+        const queue = this.renderer.backend.device?.queue
+        if(queue)
+            await Promise.race([ queue.onSubmittedWorkDone(), new Promise((resolve) => setTimeout(resolve, 2500)) ])
+
+        let last = await frame(), fluent = 0
+        while(fluent < 3 && performance.now() - from < 2500)
+        {
+            const now = await frame()
+            fluent = now - last < 50 ? fluent + 1 : 0
+            last = now
+        }
     }
 
     async setRenderer()
@@ -68,9 +165,6 @@ export class Rendering
         {
             this.renderer.inspector = new Inspector()
         }
-
-        // Make the renderer control the ticker
-        this.renderer.setAnimationLoop((elapsedTime) => { this.game.ticker.update(elapsedTime) })
 
         return this.renderer
             .init()
@@ -323,6 +417,8 @@ export class Rendering
     {
         const { camera, gaze } = this.game.view, delta = this.game.ticker.delta
 
+        if(this.holds)
+            return
         this.governor.update(delta)
         if(this.rest.skips())
             return

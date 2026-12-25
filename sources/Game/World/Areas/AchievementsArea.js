@@ -76,8 +76,7 @@ export class AchievementsArea extends Area
             const material = new MeshDefaultMaterial({
                 colorNode: colorNode,
                 hasLightBounce: false,
-                hasWater: false,
-                hasReveal: false
+                hasWater: false
             })
             const mesh = this.references.items.get('waterfallStill')[0]
             // mesh.visible = false
@@ -109,8 +108,7 @@ export class AchievementsArea extends Area
             const material = new MeshDefaultMaterial({
                 colorNode: colorNode,
                 hasLightBounce: false,
-                hasWater: false,
-                hasReveal: false
+                hasWater: false
             })
             const mesh = this.references.items.get('waterfallDrop')[0]
             // mesh.visible = false
@@ -157,7 +155,6 @@ export class AchievementsArea extends Area
             const material = new MeshDefaultMaterial({
                 hasLightBounce: false,
                 hasWater: false,
-                hasReveal: false,
                 alphaTest: 0.1,
             
             })

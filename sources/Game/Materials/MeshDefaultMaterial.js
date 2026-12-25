@@ -11,20 +11,6 @@ import { leave, motionNode, packNormal } from '../Passes/buffers.js'
  */
 export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
 {
-    static revealDiscardNodeBuilder = (game, outputColor) =>
-    {
-        return Fn(([ outputColor ]) =>
-        {
-            const distanceToCenter = positionWorld.xz.sub(game.reveal.position2Uniform).length()
-            distanceToCenter.greaterThan(game.reveal.distance).discard()
-
-            const revealMix = distanceToCenter.step(game.reveal.distance.sub(game.reveal.thickness))
-            // const revealMix = game.reveal.distance.sub(distanceToCenter).oneMinus().max(0).pow(4)
-            const revealColor = game.reveal.color.mul(game.reveal.intensity)
-            return mix(outputColor.rgb, revealColor, revealMix)
-        })(outputColor)
-    }
-    
     constructor(parameters = {})
     {
         super()
@@ -44,7 +30,6 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         this.hasLightBounce = parameters.hasLightBounce ?? true
         this.hasFog = parameters.hasFog ?? true
         this.hasWater = parameters.hasWater ?? true
-        this.hasReveal = parameters.hasReveal ?? true
 
         const surface = { ...SURFACES.plaster, detail: null, ...SURFACES[parameters.surface], ...parameters }
         this._roughnessNode = float(surface.roughness)
@@ -196,10 +181,6 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
                 outputColor.assign(mix(outputColor, fog.color, fog.strength))
                 share.mulAssign(fog.strength.oneMinus())
             }
-
-            // Reveal
-            if(this.hasReveal)
-                outputColor.assign(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, outputColor))
 
             // Facts
             facts.assign(vec4(packNormal(normal), roughness, this.transparent ? this._alphaNode.greaterThan(0.5).select(1, 0) : 1))
