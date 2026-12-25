@@ -19,7 +19,7 @@ void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 
     const fragment = `#version 300 es
 precision highp float;
 uniform vec2 size, camera, offset, hands;
-uniform float time, angle, slip, progress, ring, hole, fade, flash;
+uniform float time, second, angle, slip, progress, ring, hole, fade, flash;
 uniform sampler2D digits;
 out vec4 result;
 const float PI = 3.14159265;
@@ -96,6 +96,24 @@ void main(){
     float mark = max(abs(hour) - mix(.022, .045, quarter), abs(far - 2.72) - mix(.09, .2, quarter));
     float passed = smoothstep(-.02, .02, progress * 12. - index);
     color += smoothstep(pixel, -pixel, mark) * (mix(VIOLET * .5, vec3(1.5, 1.25, 1.2), passed) + light);
+    // Past the ring the watch goes on: a mark for every second, and the wheels that move it, a tooth at a time
+    float place = around / (2. * PI) * 60., nearest = floor(place + .5), on = mod(floor(second) + .5, 60.);
+    float isOn = step(abs(mod(nearest, 60.) - floor(on)), .5), five = step(mod(nearest, 5.), .5), jump = exp(-fract(second) * 4.) * isOn;
+    float tick = max(abs(place - nearest) / 60. * 2. * PI * far - .018 - .016 * max(five, isOn), max(ring + .45 - far, far - ring - .62 - .14 * five - .3 * jump));
+    color += smoothstep(pixel, -pixel, tick) * (mix(VIOLET * .45, vec3(1.2, 1., .95), step(mod(nearest, 60.), on)) + CORAL * 2. * isOn + light) * step(hole, .001);
+    float beat = fract(second), drive = (floor(second) - exp(-beat * 13.) * cos(beat * 26.)) * 2. * PI;
+    float big = ring * 1.72, small = big * 8. / 60.;
+    float wheel = far - big - .1 * clamp(cos(around * 60. - drive) * 2.2, -1., 1.);
+    wheel = max(wheel, big - .34 - far);
+    float beside = (fract(around / (2. * PI) * 10. + .5) - .5) / 10. * 2. * PI;
+    vec2 g = vec2(sin(beside) * far, big + small - cos(beside) * far);
+    float reaches = length(g), heading = atan(g.x, g.y);
+    float pinion = max(reaches - small + .1 * clamp(cos(heading * 8. - drive) * 2.2, -1., 1.), small - .24 - reaches);
+    pinion = min(pinion, min(max(abs(sin(2. * heading - drive / 4.)) * reaches * .5 - .04, reaches - small + .24), reaches - .16));
+    float inner = step(hole, .001);
+    color += inner * (VIOLET * (.45 * smoothstep(pixel, -pixel, abs(wheel) - .012) + .07 * smoothstep(pixel, -pixel, wheel))
+        + CORAL * (.45 * smoothstep(pixel, -pixel, abs(pinion) - .012) + .06 * smoothstep(pixel, -pixel, pinion)));
+    color += inner * light * .5 * smoothstep(pixel, -pixel, min(wheel, pinion));
     float hourHand = segment(p, 1.25 * vec2(sin(hands.x), cos(hands.x))), minuteHand = segment(p, 2.05 * vec2(sin(hands.y), cos(hands.y)));
     color += vec3(1.5, 1.3, 1.25) * smoothstep(pixel, -pixel, hourHand - .07) + CORAL * 2. * smoothstep(pixel, -pixel, minuteHand - .04);
     color += (CORAL * glow(minuteHand, .03) + VIOLET * glow(hourHand, .04)) * .3;
@@ -170,7 +188,7 @@ void main(){
     gl.useProgram(program)
     gl.bindVertexArray(gl.createVertexArray())
     const at = {}
-    for(const name of [ 'size', 'camera', 'offset', 'hands', 'time', 'angle', 'slip', 'progress', 'ring', 'hole', 'fade', 'flash' ])
+    for(const name of [ 'size', 'camera', 'offset', 'hands', 'time', 'second', 'angle', 'slip', 'progress', 'ring', 'hole', 'fade', 'flash' ])
         at[name] = gl.getUniformLocation(program, name)
 
     // The number, drawn anew only when it changes
@@ -280,6 +298,7 @@ void main(){
         gl.uniform2f(at.offset, state.camera.x, state.camera.y)
         gl.uniform2f(at.hands, state.hands[0], state.hands[1])
         gl.uniform1f(at.time, state.time)
+        gl.uniform1f(at.second, Date.now() / 1000 % 60)
         gl.uniform1f(at.angle, state.angle % (Math.PI * 2))
         gl.uniform1f(at.slip, 0.16 + 0.05 * Math.sin(state.time * 1.7))
         gl.uniform1f(at.progress, state.shown)
